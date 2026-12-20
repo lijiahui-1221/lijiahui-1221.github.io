@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>拾色小考 — 百工拾色</title>
+  <link rel="stylesheet" href="css/style.css?v=20261219final">
+  <style>
+    body { --theme: var(--indigo); --theme-bg: var(--indigo-bg); }
+    .quiz-hero { position:relative; background-image:url("images/quiz_hero.jpg?v=20261222a"); background-size:cover; background-position:center; padding:78px 24px 66px clamp(30px,8vw,150px); text-align:left; overflow:hidden; min-height:420px; display:flex; flex-direction:column; justify-content:center; }
+    .quiz-hero .dust-layer { z-index:1; }
+    .quiz-hero h1 { font-family:var(--font-title); font-weight:700; font-size:clamp(54px,8.5vw,90px); letter-spacing:18px; line-height:1.18; margin:0; position:relative; z-index:3; width:max-content; max-width:100%; background:linear-gradient(180deg,#8a2b1c 0%,#b8402f 46%,#c9963f 100%); -webkit-background-clip:text; background-clip:text; color:transparent; -webkit-text-stroke:1px rgba(92,26,18,.35); filter:drop-shadow(0 3px 0 rgba(255,252,244,.7)) drop-shadow(0 10px 16px rgba(120,40,20,.2)); }
+    .quiz-hero h1::after { content:"拾色"; position:absolute; right:-42px; top:6px; writing-mode:vertical-rl; font-size:15px; letter-spacing:3px; line-height:1.05; color:#fff7ee; -webkit-text-fill-color:#fff7ee; background:#b8402f; border:1px solid #922f22; border-radius:3px; padding:9px 5px; -webkit-text-stroke:0; box-shadow:0 4px 10px rgba(120,40,20,.28); }
+    .quiz-hero p { font-family:var(--font-title); color:var(--theme); font-size:clamp(19px,2.6vw,25px); letter-spacing:5px; margin-top:20px; position:relative; z-index:3; font-weight:700; }
+    .quiz-hero p::before { content:""; display:inline-block; width:22px; height:2px; background:var(--theme); vertical-align:middle; margin-right:14px; opacity:.7; }
+    .quiz-hero .quiz-hero-desc { font-family:var(--font-title); color:var(--ink-light); font-size:15px; letter-spacing:.5px; line-height:2; max-width:480px; margin:16px 0 0; text-indent:0; position:relative; z-index:3; }
+
+    /* ===== 分块通用：横线 + 小标题（与详情页统一） ===== */
+    .block { position:relative; overflow:hidden; padding:44px 24px 30px; }
+    .block-head { display:flex; align-items:center; justify-content:center; gap:22px; max-width:900px; margin:0 auto 26px; }
+    .block-head .bh-line { flex:1; height:10px; background:linear-gradient(90deg, transparent, rgba(18,62,92,.7) 50%, transparent); }
+    .bh-text { font-family:var(--font-title); font-size:19px; letter-spacing:6px; color:var(--theme); text-align:center; white-space:nowrap; }
+    .bh-text b { font-weight:normal; font-size:14px; opacity:.72; margin-right:12px; }
+    .bh-text em { display:block; font-family:var(--font-body); font-style:normal; font-size:11px; letter-spacing:3px; color:var(--ink-light); margin-top:6px; }
+    .block-lead { max-width:820px; margin:0 auto 20px; text-align:center; font-size:14.5px; line-height:2.1; color:var(--ink); }
+
+    /* ===== 留言板块 ===== */
+    .letter-block { background:rgba(18,62,92,.05); }
+    .letter-wrap { max-width:720px; margin:0 auto; }
+    .paper-card { background:#FFFDF9; border-radius:var(--radius); padding:44px; box-shadow:var(--shadow-soft); position:relative; line-height:2.2; }
+    .paper-card::before { content:""; position:absolute; left:0; top:0; bottom:0; width:3px; background:var(--theme); border-radius:var(--radius) 0 0 var(--radius); }
+    .form-title { font-family:var(--font-title); font-size:24px; color:var(--theme); margin-bottom:24px; }
+    .submit-btn { margin-top:10px; }
+    .reply-card { display:none; background:#FFFDF9; border-radius:var(--radius); padding:44px; box-shadow:var(--shadow-soft); text-align:center; position:relative; }
+    .reply-card.show { display:block; animation:replyIn 0.8s ease; }
+    @keyframes replyIn { from{opacity:0; transform:translateY(20px);} to{opacity:1; transform:translateY(0);} }
+    .reply-seal { width:56px; height:56px; margin:0 auto 24px; border:2px solid var(--vermilion); color:var(--vermilion); font-family:var(--font-title); font-size:28px; display:flex; align-items:center; justify-content:center; border-radius:6px; transform:rotate(-6deg); }
+    .reply-card h2 { font-family:var(--font-title); font-size:30px; color:var(--theme); margin-bottom:20px; }
+    .reply-text { font-family:var(--font-title); font-size:18px; color:var(--ink); line-height:2; max-width:480px; margin:0 auto 24px; }
+    @media (max-width:560px){ .paper-card,.reply-card{padding:26px;} .block{padding:36px 18px 24px;} }
+
+    .quiz-wrap { max-width:760px; margin:0 auto; padding:0 24px; }
+    .quiz-intro { background:var(--paper-deep); border-left:3px solid var(--theme); border-radius:0 10px 10px 0; padding:18px 22px; font-size:14px; color:var(--ink-light); line-height:2; margin-bottom:34px; text-indent:2em; }
+    /* 进度色卡 */
+    .progress-box { display:flex; align-items:center; justify-content:center; gap:14px; margin-bottom:40px; flex-wrap:wrap; }
+    .progress-label { font-size:14px; color:var(--ink-light); margin-right:8px; }
+    .progress-dot { width:26px; height:26px; border-radius:50%; border:2px solid rgba(58,58,54,0.15); transition:all 0.5s ease; }
+    .progress-dot.lit { transform:scale(1.15); box-shadow:0 0 16px currentColor; }
+
+    .question-card { background:#fff; border-radius:var(--radius); padding:40px; box-shadow:var(--shadow-soft); }
+    .q-counter { font-family:var(--font-title); color:var(--theme); font-size:18px; margin-bottom:16px; }
+    .q-text { font-size:22px; font-family:var(--font-title); line-height:1.6; margin-bottom:28px; }
+    .q-options { display:flex; flex-direction:column; gap:12px; }
+    .q-option { padding:14px 20px; border:1px solid rgba(58,58,54,0.18); border-radius:10px; cursor:pointer; font-size:16px; transition:all 0.25s ease; background:var(--paper); }
+    .q-option:hover { border-color:var(--theme); background:var(--theme-bg); }
+    .q-option.correct { border-color:#6A9A7B; background:#E6F0E9; color:#3F6B4E; }
+    .q-option.wrong { border-color:#B4645C; background:#F5E5E3; color:#9A4A42; }
+
+    .result-line { margin-top:22px; min-height:28px; font-size:15px; color:var(--ink-light); }
+    .result-line.has-reward { min-height:0; }
+    /* 礼物特效居中放大，停留更久看得清 */
+    .fx-gift { width:280px; height:280px; }
+    .fx-gift-halo { width:280px; height:280px; }
+    .fx-gift-figure { width:170px; height:190px; }
+
+    /* 特效层 */
+    .fx-layer { position:fixed; inset:0; pointer-events:none; z-index:200; display:flex; align-items:center; justify-content:center; }
+    .fx-burst { position:relative; font-family:var(--font-title); font-size:40px; }
+    .fx-particle { position:absolute; width:12px; height:12px; border-radius:50%; top:50%; left:50%; animation:burst 1.2s ease-out forwards; }
+    @keyframes burst {
+      0% { transform:translate(0,0) scale(1); opacity:1; }
+      100% { transform:translate(var(--dx),var(--dy)) scale(0); opacity:0; }
+    }
+    .fx-ink { width:80px; height:80px; border-radius:50%; background:rgba(58,58,54,0.25); animation:inkSpread 1.6s ease-out forwards; }
+    @keyframes inkSpread {
+      0% { transform:scale(0.2); opacity:0.6; }
+      100% { transform:scale(3); opacity:0; }
+    }
+    .fx-word { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); font-family:var(--font-title); font-size:26px; color:var(--ink); white-space:nowrap; animation:fadeWord 1.8s ease forwards; }
+    @keyframes fadeWord { 0%,60%{opacity:1;} 100%{opacity:0;} }
+
+    /* ===== 非遗图形礼物特效 ===== */
+    .gift-note { display:block; font-size:13px; color:var(--ink-light); margin-top:8px; font-family:var(--font-body); }
+    .fx-gift { position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; width:220px; height:220px; }
+    .fx-gift-halo { position:absolute; width:220px; height:220px; border-radius:50%; animation:giftHalo 2.1s ease-out forwards; }
+    @keyframes giftHalo { 0%{transform:scale(0.3);opacity:0;} 30%{opacity:1;} 100%{transform:scale(1.4);opacity:0;} }
+    .fx-gift-figure { position:relative; width:120px; height:140px; display:flex; align-items:center; justify-content:center; animation:giftPop 2.1s cubic-bezier(0.2,0.9,0.25,1) forwards; }
+    .fx-gift-figure svg { width:100%; height:100%; overflow:visible; filter:drop-shadow(0 8px 16px rgba(58,58,54,0.25)); }
+    @keyframes giftPop {
+      0%   { transform:scale(0.2) rotate(-18deg); opacity:0; }
+      25%  { transform:scale(1.12) rotate(6deg); opacity:1; }
+      40%  { transform:scale(1) rotate(0); opacity:1; }
+      80%  { transform:scale(1) translateY(0); opacity:1; }
+      100% { transform:scale(0.9) translateY(-16px); opacity:0; }
+    }
+    .fx-gift-name { position:relative; margin-top:6px; font-family:var(--font-title); font-size:22px; letter-spacing:4px; animation:giftName 2.1s ease forwards; }
+    @keyframes giftName { 0%,20%{opacity:0; transform:translateY(10px);} 40%,75%{opacity:1; transform:translateY(0);} 100%{opacity:0;} }
+    .fx-gift .fx-particle { top:50%; left:50%; }
+
+    .done-card { text-align:center; padding:40px; background:#fff; border-radius:var(--radius); box-shadow:var(--shadow-soft); }
+    .done-seal { width:56px; height:56px; margin:0 auto 18px; border:2px solid var(--theme); color:var(--theme); font-family:var(--font-title); font-size:30px; display:flex; align-items:center; justify-content:center; border-radius:8px; transform:rotate(-6deg); }
+    .done-card h2 { font-size:32px; color:var(--theme); font-family:var(--font-title); margin-bottom:16px; }
+    .done-card p { color:var(--ink-light); margin-bottom:24px; line-height:1.9; }
+    @media (max-width:560px){ .question-card{padding:26px;} .q-text{font-size:19px;} }
+
+    /* ===== 飘屏祝福留言墙 ===== */
+    .wall-block { background:rgba(18,62,92,.035); }
+    .wall-stage { position:relative; max-width:1000px; height:620px; margin:0 auto; overflow:hidden; border-radius:var(--radius); background:radial-gradient(circle at 50% 45%, rgba(255,255,255,.9), rgba(18,62,92,.05)); }
+    .wall-stage::before { content:""; position:absolute; inset:0; background-image:linear-gradient(rgba(18,62,92,.035) 1px, transparent 1px),linear-gradient(90deg,rgba(18,62,92,.035) 1px, transparent 1px); background-size:36px 36px; }
+    .wall-bubble { position:absolute; display:flex; align-items:center; gap:9px; max-width:min(76%,300px); padding:9px 16px 9px 9px; background:#FFFDF9; border:1px solid rgba(18,62,92,.1); border-radius:999px; box-shadow:0 8px 22px rgba(18,62,92,.1); white-space:nowrap; font-family:var(--font-body); font-size:13px; color:var(--ink); will-change:left,top,transform,opacity,filter; }
+    .wall-bubble:nth-child(3n) { background:#FDF6F2; }
+    .wall-bubble:nth-child(4n) { background:#F4F7F3; }
+    .wall-avatar { flex:0 0 auto; width:30px; height:30px; border-radius:50%; display:flex; align-items:center; justify-content:center; color:#fff; font-family:var(--font-title); font-size:14px; box-shadow:inset 0 0 0 1px rgba(255,255,255,.4); }
+    .wall-text { overflow:hidden; text-overflow:ellipsis; }
+    .wall-bubble::after { content:""; position:absolute; top:-10px; left:34px; width:8px; height:8px; background:var(--pink); clip-path:polygon(50% 100%,0 38%,0 15%,25% 0,50% 18%,75% 0,100% 15%,100% 38%); opacity:0; animation:heartRise 3s ease-in infinite; }
+    @keyframes heartRise {
+      0%   { opacity:0; transform:translate(0,6px) scale(.6); }
+      35%  { opacity:.9; }
+      100% { opacity:0; transform:translate(6px,-26px) scale(1); }
+    }
+    @media (max-width:640px){
+      .wall-stage { height:560px; }
+      .wall-bubble { font-size:11.5px; padding:7px 12px 7px 7px; gap:7px; max-width:88%; }
+      .wall-avatar { width:26px; height:26px; font-size:12px; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="index.html?v=20261220pip" class="brand"><span class="seal">拾</span><span><span class="brand-name">百工拾色</span><span class="brand-slogan">颜色是从手上长出来的</span></span></a>
+      <div class="nav-links">
+        <a href="index.html?v=20261220pip">首页</a><a href="indigo.html?v=20261220pip">靛蓝</a><a href="vermilion.html?v=20261220pip">朱红</a><a href="boudoir.html?v=20261220pip">闺阁</a><a href="flow.html?v=20261220pip">流动</a><a href="quiz.html?v=20261220pip" class="active">拾色小考及留言</a>
+      </div>
+      <div class="color-dots">
+        <a href="indigo.html?v=20261220pip" class="color-dot" data-color="indigo"></a><a href="vermilion.html?v=20261220pip" class="color-dot" data-color="vermilion"></a><a href="boudoir.html?v=20261220pip" class="color-dot" data-color="rouge"></a><a href="flow.html?v=20261220pip" class="color-dot" data-color="flow"></a>
+      </div>
+      <button class="menu-toggle">☰</button>
+    </div>
+  </nav>
+
+  <header class="quiz-hero">
+    <div class="dust-layer" data-particle="mixed" data-count="24"></div>
+    <h1>拾色小考</h1>
+    <p>答对一题，收下一件手艺的小礼物</p>
+    <p class="quiz-hero-desc">六道题，藏着八门非遗的秘密。答对了，屏幕上会开出对应的手艺——蓝靛成花、红纸成窗花、粉墨成脸谱。答错了也不急，一滴墨会替你说「再想想」。</p>
+  </header>
+
+  <main class="quiz-wrap" id="quiz">
+    <div class="block-head">
+      <span class="bh-line"></span>
+      <span class="bh-text"><b>壹</b>拾色小考<em>六题拾色 · 答对得礼</em></span>
+      <span class="bh-line"></span>
+    </div>
+    <div class="quiz-intro reveal">放下书，凭你刚刚看到的颜色与手艺，试试这六道题。每答对一题，就点亮一枚色卡，收下一份手艺的礼物；集齐色卡，看看你拾到了多少种颜色。</div>
+    <div class="progress-box">
+      <span class="progress-label">已点亮色卡</span>
+      <span class="progress-dot" style="background:var(--indigo);color:var(--indigo)"></span>
+      <span class="progress-dot" style="background:var(--vermilion);color:var(--vermilion)"></span>
+      <span class="progress-dot" style="background:var(--pink);color:var(--pink)"></span>
+      <span class="progress-dot" style="background:var(--amber);color:var(--amber)"></span>
+      <span class="progress-dot" style="background:var(--leather);color:var(--leather)"></span>
+    </div>
+
+    <div id="quizApp">
+      <div class="question-card" id="qCard">
+        <div class="q-counter" id="qCounter">第 1 / 6 题</div>
+        <div class="q-text" id="qText">题目加载中…</div>
+        <div class="q-options" id="qOptions"></div>
+        <div class="result-line" id="qResult"></div>
+      </div>
+    </div>
+  </main>
+
+  <section class="block letter-block" id="letter">
+    <div class="block-head">
+      <span class="bh-line"></span>
+      <span class="bh-text"><b>贰</b>给手艺人的一封信<em>有些话，想说给守着颜色的人听</em></span>
+      <span class="bh-line"></span>
+    </div>
+    <p class="block-lead">答完题，不妨留几句话。你写下的惦记，会变成手艺人的一封回信。</p>
+    <div class="letter-wrap">
+      <form class="paper-card" id="letterForm">
+        <h2 class="form-title">写下来吧</h2>
+        <div class="form-group">
+          <label for="name">你的称呼</label>
+          <input type="text" id="name" placeholder="怎么称呼你" required>
+        </div>
+        <div class="form-group">
+          <label for="craft">你最喜欢哪门手艺</label>
+          <select id="craft">
+            <option>扎染</option><option>剪纸</option><option>京剧</option><option>绒花</option>
+            <option>苏绣</option><option>团扇</option><option>糖画</option><option>皮影</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="message">想说的话</label>
+          <textarea id="message" placeholder="想对手艺人说点什么……" required></textarea>
+        </div>
+        <button type="submit" class="btn btn-filled submit-btn">把信寄出</button>
+      </form>
+
+      <div class="reply-card" id="replyCard">
+        <div class="reply-seal">拾</div>
+        <h2>手艺人的回信</h2>
+        <p class="reply-text" id="replyText"></p>
+        <a href="index.html?v=20261220pip" class="btn">回到首页</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="block wall-block" id="wall">
+    <div class="block-head">
+      <span class="bh-line"></span>
+      <span class="bh-text"><b>叁</b>飘在空中的话<em>有些惦记，不必寄出也会到达</em></span>
+      <span class="bh-line"></span>
+    </div>
+    <p class="block-lead">每一句话，都是说给手艺的。它们绕着圈子慢慢转，像手艺在指间流转，一圈又一圈，从不断线。</p>
+    <div class="wall-stage" id="wallStage"></div>
+  </section>
+
+  <div class="fx-layer" id="fxLayer"></div>
+
+  <footer class="footer">
+    <div class="brand"><span class="seal">拾</span><span class="brand-name">百工拾色</span></div>
+    <p class="footer-quote">颜色是从手上长出来的</p>
+    <div class="footer-links"><a href="index.html?v=20261220pip">首页</a><a href="indigo.html?v=20261220pip">靛蓝</a><a href="vermilion.html?v=20261220pip">朱红</a><a href="boudoir.html?v=20261220pip">闺阁</a><a href="flow.html?v=20261220pip">流动</a><a href="quiz.html?v=20261220pip">拾色小考及留言</a></div>
+    <p class="footer-copy">非遗主题静态网站设计 · 百工拾色</p>
+  </footer>
+  <div class="back-top">↑</div>
+
+  <script src="js/common.js?v=20261219final"></script>
+  <script src="js/quiz.js?v=20261221merge"></script>
+  <script src="js/bubblewall.js?v=20261219wall7"></script>
+  <script>
+    document.getElementById('letterForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const name = document.getElementById('name').value.trim();
+      const craft = document.getElementById('craft').value;
+      const replies = [
+        `收到了，${name}。这封信我会放在染缸边——你惦记的${craft}，我们还会在守很久。`,
+        `${name}，谢谢你惦记${craft}。手上的活慢，但只要你愿意看，它就一直在这儿。`,
+        `信收到了。${craft}这门手艺，靠的不是一个人，是像你这样愿意停下来看一眼的人。`
+      ];
+      const reply = replies[Math.floor(Math.random() * replies.length)];
+      document.getElementById('replyText').textContent = '“' + reply + '”';
+      document.getElementById('letterForm').style.display = 'none';
+      const card = document.getElementById('replyCard');
+      card.classList.add('show');
+      card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+  </script>
+</body>
+</html>

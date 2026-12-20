@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>流动 · 糖画与皮影 — 百工拾色</title>
+  <link rel="stylesheet" href="css/style.css?v=20261220pip">
+  <style>
+    body { --theme-rgb:130,82,42; --theme:#82522A; --theme-bg:#EFE3D4; --ink:#2E2318; --ink-light:#5E4A34; --scroll-bg:url("images/scroll_bg_flow.jpg"); }
+
+    /* ============ 分块通用：细线 + 小标题 ============ */
+    .block { position:relative; overflow:hidden; padding:16px 24px 20px; }
+    .block-head {
+      display:flex; align-items:center; justify-content:center; gap:22px;
+      max-width:900px; margin:0 auto 24px;
+    }
+    .block-head .bh-line { flex:1; height:10px; background:linear-gradient(90deg, transparent, rgba(var(--theme-rgb),.7) 50%, transparent); }
+    .block-head .bh-line:last-child { background:linear-gradient(90deg, transparent, rgba(var(--theme-rgb),.7) 50%, transparent); }
+    .bh-text { font-family:var(--font-title); font-size:19px; letter-spacing:6px; color:var(--theme); text-align:center; white-space:nowrap; }
+    .bh-text b { font-weight:normal; font-size:14px; opacity:.72; margin-right:12px; }
+    .bh-text em { display:block; font-family:var(--font-body); font-style:normal; font-size:11px; letter-spacing:3px; color:var(--ink-light); margin-top:6px; }
+    .block-lead { max-width:820px; margin:0 auto 14px; text-align:center; font-size:14.5px; line-height:2.1; color:var(--ink); }
+
+    /* ============ 第一屏：上下横线小标题 + 横幅照片 ============ */
+    .block-hero { background:none; }
+    .hero-head-top { margin:0 auto 8px; }
+    .hero-head-bottom { margin:8px auto 0; }
+    .hero-head-top .bh-line, .hero-head-bottom .bh-line { height:1.5px; background:linear-gradient(90deg, transparent, rgba(var(--theme-rgb),.7)); }
+    .hero-head-bottom .bh-line:last-child { background:linear-gradient(90deg, rgba(var(--theme-rgb),.7), transparent); }
+    .hero-head-top .bh-text { font-size:22px; letter-spacing:7px; color:var(--theme); font-weight:600; }
+    .hero-bottom-text { font-family:var(--font-body); font-size:15px; letter-spacing:2px; color:var(--ink); font-weight:600; white-space:normal; }
+    .hero-banner {
+      position:relative; width:min(100%, 1080px); margin:0 auto;
+      aspect-ratio:1080 / 607;
+      background-color:var(--theme);
+      background-image:linear-gradient(120deg, rgba(var(--theme-rgb),.95), rgba(var(--theme-rgb),.55));
+      background-size:cover; background-position:center center;
+      overflow:hidden;
+    }
+
+    /* ============ 第二屏：3D 轮播 ============ */
+    .block-watch { background:linear-gradient(180deg, rgba(var(--theme-rgb),.10), rgba(244,240,232,.34)); }
+    .block-watch .coverflow-wrap { padding:8px 0 18px; }
+    .block-watch .coverflow { height:340px; }
+    .block-watch .cover-item { width:360px; height:340px; margin-left:-180px; }
+    .cover-item.is-empty { background:linear-gradient(135deg, rgba(var(--theme-rgb),.85), rgba(var(--theme-rgb),.45)); }
+    .cover-photo-hint {
+      position:absolute; inset:0; z-index:1; display:flex; align-items:center; justify-content:center;
+      text-align:center; padding:20px; font-family:var(--font-title); font-size:14px;
+      letter-spacing:2px; line-height:2; color:rgba(255,255,255,.9);
+    }
+    .cover-item:not(.is-empty) .cover-photo-hint { display:none; }
+
+    /* ============ 第三屏：左图右文照片长廊 ============ */
+    .block-read { background:rgba(255,255,255,.16); }
+    .story-list { max-width:1080px; margin:0 auto; display:flex; flex-direction:column; gap:48px; }
+    .story-row { display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,1fr); gap:52px; align-items:center; }
+    .story-photo {
+      height:auto; aspect-ratio:1080 / 1430; width:min(100%, 360px);
+      justify-self:center;
+      border-radius:12px; cursor:pointer;
+      background-size:contain !important; background-color:rgba(var(--theme-rgb),.08);
+      transition:transform .45s ease, box-shadow .45s ease;
+    }
+    .story-photo .photo-corner { display:none; }
+    .story-photo.is-focused { transform:scale(1.035); animation:goldFlash 1s ease; box-shadow:0 0 0 3px rgba(201,160,99,.9), 0 24px 60px rgba(31,62,88,.28); }
+    @keyframes goldFlash {
+      0% { box-shadow:0 0 0 0 rgba(201,160,99,0), 0 8px 30px rgba(58,58,54,.08); }
+      45% { box-shadow:0 0 0 10px rgba(201,160,99,.42), 0 0 46px rgba(201,160,99,.6); }
+      100% { box-shadow:0 0 0 3px rgba(201,160,99,.9), 0 24px 60px rgba(31,62,88,.28); }
+    }
+    .story-photo .photo-corner { color:var(--ink); background:rgba(244,240,232,.82); padding:4px 12px; border-radius:14px; text-shadow:none; }
+    .story-copy h3 { font-family:var(--font-title); font-size:25px; color:var(--theme); letter-spacing:3px; margin-bottom:18px; }
+    .story-copy p { font-size:14px; line-height:2.05; color:var(--ink); margin-bottom:13px; }
+    .story-copy > p { text-indent:2em !important; }
+    .story-copy .flip-tags { margin:18px 0 6px; }
+    .craft-record { margin-top:20px; }
+    /* 第三屏信息卡：一块一块、左边实线，与靛蓝页一致，按数量自适应排列 */
+    .story-copy .craft-record { grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin-top:16px; }
+    .story-copy .record-item { padding:12px 14px; }
+    .story-copy .record-item h5 { font-size:14px; margin-bottom:6px; }
+    .story-copy .record-item p { font-size:12.5px; line-height:1.8; }
+    .timeline { display:grid; grid-template-columns:repeat(2,1fr); gap:14px; margin-top:18px; }
+    .tl-item { background:rgba(255,255,255,.6); border-left:3px solid var(--theme); border-radius:0 8px 8px 0; padding:14px 16px; }
+    .tl-year { font-family:var(--font-title); font-size:15px; color:var(--theme); letter-spacing:2px; margin-bottom:6px; }
+    .tl-text { font-size:12.5px; color:var(--ink); line-height:1.85; }
+
+    /* ============ 第四屏：低透明底图 + 深读 + 视频 + 互动 ============ */
+    .block-touch { background:linear-gradient(180deg, rgba(var(--theme-rgb),.12), rgba(var(--theme-rgb),.18)); }
+    .dye-bg {
+      position:absolute; inset:0; z-index:0; opacity:.14; pointer-events:none;
+      background-size:cover; background-position:center;
+      background-image:radial-gradient(circle at 20% 30%, rgba(var(--theme-rgb),.6), transparent 45%), radial-gradient(circle at 78% 68%, rgba(var(--theme-rgb),.5), transparent 48%);
+      filter:saturate(1.15);
+    }
+    .block-touch > *:not(.dye-bg) { position:relative; z-index:1; }
+    .sub-head { font-family:var(--font-title); font-size:20px; color:var(--theme); letter-spacing:3px; margin:0 0 18px; text-align:center; }
+    .flip-section { display:grid; grid-template-columns:repeat(4,1fr); gap:22px; max-width:1120px; margin:0 auto 30px; }
+    .flip-front { background:linear-gradient(135deg, rgba(var(--theme-rgb),.85), rgba(var(--theme-rgb),.5)); }
+    .work-photo {
+      position:absolute; inset:0 0 42px 0; z-index:1;
+      background-size:cover; background-position:center; background-repeat:no-repeat;
+    }
+    .work-photo.is-empty { background:linear-gradient(135deg, rgba(var(--theme-rgb),.85), rgba(var(--theme-rgb),.5)); }
+    .work-photo-hint {
+      position:absolute; left:0; right:0; bottom:14px; z-index:2;
+      text-align:center; font-family:var(--font-title); font-size:12px; letter-spacing:1px;
+      color:rgba(255,255,255,.92);
+    }
+    .work-photo:not(.is-empty) .work-photo-hint { display:none; }
+    .work-name {
+      position:absolute; left:0; right:0; bottom:0; height:42px; z-index:3;
+      display:flex; align-items:center; justify-content:center;
+      background:rgba(var(--theme-rgb),.9); color:#F8F5EC;
+      font-family:var(--font-title); font-size:16px; letter-spacing:3px;
+    }
+    .block-touch .flip-card { height:340px; }
+    .block-touch .flip-back { padding:20px 18px; justify-content:flex-start; }
+    .block-touch .flip-back h4 { font-size:18px; letter-spacing:1px; margin-bottom:10px; }
+    .block-touch .flip-back .flip-tags { gap:6px; margin-bottom:10px; }
+    .block-touch .flip-back .flip-tag { font-size:11px; padding:3px 9px; }
+    .block-touch .flip-back .flip-number { font-size:28px; margin-bottom:8px; }
+    .block-touch .flip-back .flip-story { font-size:12.5px; line-height:1.7; }
+    .flip-hint { text-align:center; font-size:12px; color:var(--ink-light); margin-top:10px; }
+    .block-touch .video-list { max-width:920px; margin:0 auto; display:flex; flex-direction:column; gap:30px; }
+    .block-touch .video-entry { width:100%; }
+    .block-touch .video-entry .ve-title { display:flex; align-items:baseline; gap:10px; margin:0 0 10px 2px; }
+    .block-touch .video-entry .ve-title .ve-name { font-family:var(--font-title); font-size:17px; color:var(--theme); letter-spacing:2px; }
+    .block-touch .video-entry .ve-title .ve-en { font-size:11px; color:var(--ink-light); letter-spacing:1px; }
+    .block-touch .video-player {
+      display:block; width:100%; aspect-ratio:16/9; height:auto; object-fit:cover;
+      background:#14283a; border-radius:10px;
+    }
+    .block-touch .video-note { margin:30px auto 0; }
+    .block-touch .craft-workshop { max-width:920px; margin:38px auto 0; background:rgba(255,255,255,.42); }
+
+    @media (max-width: 900px) {
+      .story-row { grid-template-columns:1fr; gap:24px; }
+      .story-photo { aspect-ratio:1080 / 1430; }
+      .flip-section { grid-template-columns:repeat(2,1fr); }
+      .block { padding:16px 20px 20px; }
+    }
+    @media (max-width: 560px) {
+      .flip-section { grid-template-columns:1fr; }
+      .timeline { grid-template-columns:1fr; }
+      .block-watch .coverflow { height:300px; }
+      .block-watch .cover-item { width:260px; height:300px; margin-left:-130px; }
+    }
+  </style>
+</head>
+<body class="theme-flow">
+
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="index.html?v=20261220pip" class="brand">
+        <span class="seal">拾</span>
+        <span><span class="brand-name">百工拾色</span><span class="brand-slogan">颜色是从手上长出来的</span></span>
+      </a>
+      <div class="nav-links">
+        <a href="index.html?v=20261220pip">首页</a>
+        <a href="indigo.html?v=20261220pip">靛蓝</a>
+        <a href="vermilion.html?v=20261220pip">朱红</a>
+        <a href="boudoir.html?v=20261220pip">闺阁</a>
+        <a href="flow.html?v=20261220pip" class="active">流动</a>
+        <a href="quiz.html?v=20261220pip">拾色小考及留言</a>
+        
+      </div>
+      <div class="color-dots">
+        <a href="indigo.html?v=20261220pip" class="color-dot" data-color="indigo"></a>
+        <a href="vermilion.html?v=20261220pip" class="color-dot" data-color="vermilion"></a>
+        <a href="boudoir.html?v=20261220pip" class="color-dot" data-color="rouge"></a>
+        <a href="flow.html?v=20261220pip" class="color-dot" data-color="flow"></a>
+      </div>
+      <button class="menu-toggle">☰</button>
+    </div>
+  </nav>
+
+  <!-- 第一屏：上下横线小标题 + 横幅照片 -->
+  <section class="block block-hero">
+    <div class="block-head hero-head-top">
+      <span class="bh-line"></span>
+      <span class="bh-text"><b>肆</b> 流动展区 · 糖画与皮影</span>
+      <span class="bh-line"></span>
+    </div>
+    <div class="hero-banner anim-bloom" data-photo="images/hero_flow_v2.jpg?v=20261220hero"></div>
+    <div class="block-head hero-head-bottom">
+      <span class="bh-line"></span>
+      <span class="bh-text hero-bottom-text">熬糖 · 浇铸 · 镂刻 · 操纵 —— 一勺成画，一幕人生</span>
+      <span class="bh-line"></span>
+    </div>
+  </section>
+
+  <!-- 竖版卷轴：从第二板块开始，到第四板块结束 -->
+  <div class="scroll-stage">
+    <div class="scroll-frame">
+      <div class="scroll-rod scroll-rod-top"></div>
+      <div class="scroll-body">
+
+  <!-- 第二屏：3D 轮播（照片位） -->
+  <section class="block block-watch reveal">
+    <div class="dust-layer dust-cover" data-particle="gold" data-count="30"></div>
+    <div class="block-head">
+      <span class="bh-line"></span>
+      <span class="bh-text"><b>贰</b> 观动<em>五帧，读懂勺与影</em></span>
+      <span class="bh-line"></span>
+    </div>
+    <p class="block-lead">从糖画到皮影，五张影像串起街头的甜与幕布后的戏。轮播会自动播放，也可以用箭头、圆点、键盘方向键或手指滑动切换；每张下方都有对应的详细解读。</p>
+    <div class="coverflow-wrap" tabindex="0">
+      <div class="coverflow">
+        <div class="cover-item is-empty" data-photo="images/liudong_cover_01.jpg?v=20261221img2" data-desc="以勺为笔、以糖为墨，滚烫的糖浆在石板上疾走挥洒，三秒成一条龙。" data-detail="手快糖细、手慢糖粗，龙尾的长短全在手腕转动的节奏里——这是画在石板上的时间感。"><span class="cover-photo-hint">照片位 01<br>liudong_cover_01.jpg</span><span class="cover-label"><span class="cn">糖画龙</span><span class="en">Sugar Dragon</span></span></div>
+        <div class="cover-item is-empty" data-photo="images/liudong_cover_02.jpg?v=20261221img2" data-desc="一只糖蝴蝶，翅膀的纹路靠手腕一顿一挫，一气呵成不能停顿。" data-detail="糖浆冷却极快，稍有迟疑线条就断了——糖画是手速与胆量的艺术。"><span class="cover-photo-hint">照片位 02<br>liudong_cover_02.jpg</span><span class="cover-label"><span class="cn">糖画蝶</span><span class="en">Sugar Butterfly</span></span></div>
+        <div class="cover-item is-empty" data-photo="images/liudong_cover_03.jpg?v=20261221img2" data-desc="皮影人偶以兽皮雕刻而成，关节用线连缀，四肢可以灵活转动。" data-detail="一个人偶往往要刻上几百刀，镂空的纹样在灯光下透出细密的花。"><span class="cover-photo-hint">照片位 03<br>liudong_cover_03.jpg</span><span class="cover-label"><span class="cn">皮影人偶</span><span class="en">Shadow Puppet</span></span></div>
+        <div class="cover-item is-empty" data-photo="images/liudong_cover_04.jpg?v=20261221img2" data-desc="艺人藏在幕布之后，用竹杆操纵人偶，唱念打舞皆在一双手上。" data-detail="一方幕布演尽千古事，几根竹杆操纵世间情——这是最早的「动画」。"><span class="cover-photo-hint">照片位 04<br>liudong_cover_04.jpg</span><span class="cover-label"><span class="cn">皮影戏</span><span class="en">Shadow Play</span></span></div>
+        <div class="cover-item is-empty" data-photo="images/liudong_cover_05.jpg?v=20261221img2" data-desc="灯一亮，雕空的皮影把彩色光影投在幕布上，人物便活了过来。" data-detail="光、影、唱腔与手艺在这一刻合为一体，台下的人看得如痴如醉。"><span class="cover-photo-hint">照片位 05<br>liudong_cover_05.jpg</span><span class="cover-label"><span class="cn">幕布光影</span><span class="en">Light & Shadow</span></span></div>
+      </div>
+      <button class="cover-prev">‹</button>
+      <button class="cover-next">›</button>
+      <span class="cover-counter">1 / 5</span>
+      <div class="cover-dots"></div>
+      <div class="cover-caption show"></div>
+    </div>
+  </section>
+
+  <!-- 第三屏：左图右文照片长廊 -->
+  <section class="block block-read reveal">
+    <div class="block-head">
+      <span class="bh-line"></span>
+      <span class="bh-text"><b>叁</b> 读动<em>手艺在图文之间</em></span>
+      <span class="bh-line"></span>
+    </div>
+    <p class="block-lead">四组图文，从糖画的熬糖读到皮影的镂刻。照片位已留好，点击任意照片会出现金边并放大；把实拍贴进 images/ 对应文件名即可自动铺底。</p>
+    <div class="story-list">
+      <article class="story-row">
+        <div class="photo-frame is-empty story-photo" style="aspect-ratio:1080 / 1614;" data-photo="images/liudong_story_01.jpg?v=20261221story"><span class="photo-hint">liudong_story_01.jpg</span></div>
+        <div class="story-copy">
+          <h3>糖画 · 一勺成画</h3>
+          <p class="indent">糖画以勺为笔、以糖为墨。艺人舀起滚烫的糖浆，在石板上疾走挥洒，龙、凤、花鸟、生肖，一气呵成，三秒成型。糖画既是手艺，也是童年的甜——画完还能吃，是看得见、尝得到的非遗。</p>
+          <p class="indent">熬糖是第一关。白糖加水，先用大火烧开，再转小火慢慢熬到恰到好处的火候——太嫩则稀软流散，画不成形；太老则发苦发焦，失了甜味。艺人不靠温度计，只看糖浆拉出的丝、听气泡破裂的声音，就能判断火候到了没有。一锅糖的成败，全在这一熬之间，火候差一点，画出来的糖画就差了神韵。</p>
+          <div class="flip-tags">
+            <span class="flip-tag" data-tip="糖画龙：最见功夫的题材，一勺糖要一气呵成，龙身盘旋全凭手腕。">龙</span>
+            <span class="flip-tag" data-tip="凤凰：糖画里的吉祥题材，尾羽的线条要流畅舒展。">凤</span>
+            <span class="flip-tag" data-tip="蝴蝶：孩子最爱，糖浆来回浇出翅膀纹路，画完粘签即成。">蝴蝶</span>
+            <span class="flip-tag" data-tip="生肖糖画：按当年的生肖画，是庙会上的热门。">生肖</span>
+            <span class="flip-tag" data-tip="花鸟糖画：花与鸟组合，考验的是收笔的干净利落。">花鸟</span>
+          </div>
+        </div>
+      </article>
+      <article class="story-row">
+        <div class="photo-frame is-empty story-photo" style="aspect-ratio:1080 / 1614;" data-photo="images/liudong_story_02.jpg?v=20261221story"><span class="photo-hint">liudong_story_02.jpg</span></div>
+        <div class="story-copy">
+          <h3>皮影 · 幕后操纵悲欢</h3>
+          <p class="indent">皮影戏是用灯光把兽皮雕刻的人偶投影到幕布上演出的戏剧。艺人藏在幕后，用竹杆操纵人偶，唱、念、打、舞皆在一双手上。一方幕布，演尽千古事；几根竹杆，操纵世间情。</p>
+          <p class="indent">刻影人是皮影戏的根。选好牛皮或驴皮，先刮到薄如纸、透如琉璃，再晾干、描样，用大大小小的刻刀一点点雕出纹样——脸用阳刻留线，衣袍用阴刻镂空，刻工细如发丝。一个人物往往由头、身、四肢等十一个部件组成，件件镂空，再用线绳缀连，才能转身、拂袖、亮相。刻好还要上色、装杆，一刀失误，整张皮子就废了。</p>
+          <div class="flip-tags">
+            <span class="flip-tag" data-tip="选皮：选厚薄均匀的牛皮或驴皮，太厚不透光。">选皮</span>
+            <span class="flip-tag" data-tip="制皮：把皮泡、刮、晾、磨，处理到透明柔韧才能雕刻。">制皮</span>
+            <span class="flip-tag" data-tip="画稿：先在皮上描出人物轮廓，这是雕刻的底稿。">画稿</span>
+            <span class="flip-tag" data-tip="镂刻：用刻刀沿画稿镂空，一个人物常要刻上千刀。">镂刻</span>
+            <span class="flip-tag" data-tip="敷彩：给刻好的皮影上色，颜色要透，灯光下才鲜艳。">敷彩</span>
+            <span class="flip-tag" data-tip="装杆：把竹杆装在关节上，人偶才能被操纵着动起来。">装杆</span>
+          </div>
+        </div>
+      </article>
+      <article class="story-row">
+        <div class="photo-frame is-empty story-photo" style="aspect-ratio:1079 / 1624;" data-photo="images/liudong_story_03.jpg?v=20261221story"><span class="photo-hint">liudong_story_03.jpg</span></div>
+        <div class="story-copy">
+          <h3>影响 · 走进生活</h3>
+          <p class="indent">一门在石板上流走，一门在幕布上晃动。糖画与皮影以各自的线条、剪影和色彩，从庙会戏台走进民俗、课堂与当代设计，影响仍在延续。</p>
+          <div class="craft-record" style="margin-top:0;">
+            <div class="record-item"><h5>艺术特征</h5><p>糖画线条流动、厚薄生光；皮影镂空细密、色彩通透。一甜一影，都是线条与光影的艺术。</p></div>
+            <div class="record-item"><h5>民俗传播</h5><p>节庆娱乐、庙会小摊、民间祈福——它们扎根于市井生活，是几代人共同的节日记忆。</p></div>
+            <div class="record-item"><h5>非遗传承</h5><p>师徒相授、校园研学、技艺记录，让手艺走进课堂与影像，在记录与学习中活态延续。</p></div>
+            <div class="record-item"><h5>文创转化</h5><p>设计转化、数字传播、生活雅器与国际表达，古老手艺以新样貌走向更广阔的世界。</p></div>
+          </div>
+        </div>
+      </article>
+      <article class="story-row">
+        <div class="photo-frame is-empty story-photo" style="aspect-ratio:1078 / 1609;" data-photo="images/liudong_story_04.jpg?v=20261221story"><span class="photo-hint">liudong_story_04.jpg</span></div>
+        <div class="story-copy has-timer">
+          <h3>从汉代到今朝</h3>
+          <div class="heritage-timer" data-year="-206" data-label="糖画与皮影">
+            <span class="ht-label">糖画与皮影</span><span class="ht-words">距今约</span><span class="ht-num">0</span><span class="ht-unit">年</span><span class="ht-clock"><span class="ht-d">0</span>天<span class="ht-h">00</span>时<span class="ht-m">00</span>分<span class="ht-s">00</span>秒</span>
+          </div>
+          <p class="indent">糖画与皮影，一门在石板上流走，一门在幕布上晃动——一个看得见、尝得到，一个藏幕后、演悲欢。它们并肩走过千年，各有各的发展脉络：糖画从祭神的糖料变成孩子的玩物，皮影从灯影之技演成一门综合的戏剧。技艺在变，载体在变，可那份来自民间的鲜活与热闹没变，同样在流动中生生不息。</p>
+          <div class="craft-record" style="margin-top:0;">
+            <div class="record-item"><h5>汉代</h5><p>糖画初形，糖料祭神渐成玩物；皮影戏雏形初现，灯影之技流入民间。</p></div>
+            <div class="record-item"><h5>唐宋</h5><p>糖画技艺渐繁，花鸟入画；皮影班社兴盛，故事入戏，演出遍及城乡。</p></div>
+            <div class="record-item"><h5>明清</h5><p>糖画流派成熟，盘丝成画；皮影精雕细刻，戏文繁盛，各地风格鲜明。</p></div>
+            <div class="record-item"><h5>今朝</h5><p>古法新传、非遗活化、文创转化：两门手艺一同走进展演、课堂与当代生活。</p></div>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- 第四屏：低透明底图 + 作品深读 + 视频 + 互动 -->
+  <section class="block block-touch reveal">
+    <div class="dye-bg" data-photo="images/liudong_bg.jpg"></div>
+    <div class="block-head">
+      <span class="bh-line"></span>
+      <span class="bh-text"><b>肆</b> 入流<em>把手伸进光与糖里</em></span>
+      <span class="bh-line"></span>
+    </div>
+
+    <h3 class="sub-head">作品深读 · 点击照片翻面看门道</h3>
+    <div class="arc-gallery">
+      <div class="arc-item" data-title="糖画龙" data-story="一条糖龙三秒画成，讲究的是手稳、心快、糖温刚好。小铜勺舀起琥珀色的糖浆，手腕一抖，糖线便在石板上游走——龙身盘曲、龙爪张开、龙须飘动，全凭手腕的急缓与提按。多一秒糖就凝了，线会断；少一秒形就散了，立不住。画完趁热粘上竹签，一条金龙便「活」了，举在手里，在阳光下透亮，是孩子攥着舍不得吃的宝贝。">
+        <div class="arc-photo is-empty" data-photo="images/liudong_work_01.jpg?v=20261221work"><span class="arc-photo-hint">贴照片：liudong_work_01.jpg</span></div>
+        <span class="arc-name">糖画龙</span>
+      </div>
+      <div class="arc-item" data-title="皮影武生" data-story="一个皮影人偶要刻上千刀，选好牛皮，刮薄、晾干、描样，再用大大小小的刻刀一点点雕出纹样。镂空的花纹在灯光下才透得出神采——脸部用阳刻留线，衣袍用阴刻镂空，一刀失误便前功尽弃。它是雕刻，也是画，更是戏：刻好还要上色、装杆、连缀关节，一个人物往往由十一个部件组成，举手投足全靠幕后那双手。">
+        <div class="arc-photo is-empty" data-photo="images/liudong_work_02.jpg?v=20261221work"><span class="arc-photo-hint">贴照片：liudong_work_02.jpg</span></div>
+        <span class="arc-name">皮影武生</span>
+      </div>
+      <div class="arc-item" data-title="糖画蝴蝶" data-story="一勺糖在石板上来回浇淋，翅膀的纹路全靠手腕抖出来——先勾出外轮廓，再用细糖线填补内部的脉络，快一分则细、慢一分则粗，容不得半点犹豫。翅膀要画得对称，全靠艺人心里记住的谱。画完趁热粘上竹签，一只糖蝴蝶就「飞」到了孩子手里，薄薄的糖翅在光下透亮，像真的要振翅飞走。">
+        <div class="arc-photo is-empty" data-photo="images/liudong_work_03.jpg?v=20261221work"><span class="arc-photo-hint">贴照片：liudong_work_03.jpg</span></div>
+        <span class="arc-name">糖画蝴蝶</span>
+      </div>
+      <div class="arc-item" data-title="皮影旦角" data-story="一个旦角由头、身、四肢共十一个部件连成，各部件用线绳缀连，靠三根竹杆操纵——一根管头，两根管手，转身、拂袖、亮相，全在指间。灯一亮，幕布上便有了顾盼生姿的侧影：凤冠、水袖、袅娜的身段，透过牛皮的镂空花纹投出彩色。艺人藏在幕后，唱、念、操纵、伴奏一肩挑，一个人就是一台戏。">
+        <div class="arc-photo is-empty" data-photo="images/liudong_work_04.jpg?v=20261221work"><span class="arc-photo-hint">贴照片：liudong_work_04.jpg</span></div>
+        <span class="arc-name">皮影旦角</span>
+      </div>
+      <div class="arc-item" data-title="糖画摊" data-story="一束糖画插在竹架上，凤凰、蝴蝶、生肖一字排开，在光里透亮，像一丛开在摊头的琥珀花。手艺人的摊子不大，一块石板、一口糖锅、一把小勺，就是全部家当，却装满了孩子们的一整个童年。转盘停在哪个图案，就画哪个——孩子屏息看着那只手起落，等的不只是糖的甜，更是那一点点画出来的惊喜。">
+        <div class="arc-photo is-empty" data-photo="images/liudong_work_05.jpg?v=20261219new"><span class="arc-photo-hint">贴照片：liudong_work_05.jpg</span></div>
+        <span class="arc-name">糖画摊</span>
+      </div>
+    </div>
+    <p class="arc-hint">↑ 点击照片翻到背面，看看手艺讲究</p>
+
+    <h3 class="sub-head" style="margin-top:34px;">看见手艺 · 手艺讲解</h3>
+    <div class="video-list">
+      <div class="video-entry">
+        <div class="ve-title"><span class="ve-name">糖画</span><span class="ve-en">TANGHUA · 运勺如飞，糖汁浇画</span></div>
+        <video class="video-player" controls preload="metadata" playsinline poster="images/liudong_tanghua_poster.jpg?v=20261221v">
+          <source src="videos/liudong_tanghua.mp4" type="video/mp4">
+        </video>
+      </div>
+      <div class="video-entry">
+        <div class="ve-title"><span class="ve-name">皮影</span><span class="ve-en">TANGSHAN PIYING · 张灯作戏，调翻新颖</span></div>
+        <video class="video-player" controls preload="metadata" playsinline poster="images/liudong_piying_poster.jpg?v=20261221v">
+          <source src="videos/liudong_piying.mp4" type="video/mp4">
+        </video>
+      </div>
+    </div>
+    <div class="video-note">
+      <p class="indent">糖画，以勺为笔，以石为纸，以糖为墨。小铜勺从熬好的麦芽糖锅里舀起一勺，手腕微倾，琥珀色的糖浆便流到光滑的石板上。画龙时，手要快——快则线细，慢则线粗，一勺糖要在三秒内成型。糖浆遇冷凝固，艺人趁热粘上竹签，一条龙就「活」了。题材多是孩子喜欢的龙、凤、花鸟与生肖，寥寥几笔，形神兼备，画完还能吃，是看得见、也尝得到的非遗——孩子们举着糖画，先舍不得咬，等看够了、拍够了照，才小心翼翼地舔上一口。</p>
+      <p class="indent">这门手艺没有橡皮擦：落下的一笔改不了，全凭手上的记忆和心里的谱。转盘停在哪个图案，就画哪个，孩子围在摊前，等的不是糖的味道，而是那只手到底会画出什么。勺起勺落之间，糖浆拉出细细的丝，光一照，琥珀般透亮。一勺糖三分画、七分凝，摊主额头的汗和孩子的笑，一起凝在那一小块透亮的糖里。</p>
+      <p class="indent">皮影戏，则把一整台戏藏在幕布后面。艺人一手举着人偶、一手操纵竹杆，唱腔和锣鼓同时响起。人偶用牛皮雕刻而成，镂空的花纹在灯下透出彩色，影子投在幕上，比真人更像戏。唐山皮影唱腔婉转，一句拖腔能拐上几个弯，配上弦乐与锣鼓，把悲欢离合唱得淋漓尽致。幕后往往只有三五个人，却要演活千军万马——唱、念、操纵、伴奏，一人身兼数职。灯光、幕布、影人，构成一方小小的舞台，却是几代人的童年记忆，如今走进课堂与剧场，老戏新演，那束灯后的影子，还在继续讲着古老的故事——幕布一方，灯火一盏，千年的悲欢就在这一明一暗之间，代代相传。</p>
+      <p class="vn-meta">以上两段短片分别呈现糖画与皮影的制作和表演过程，点击封面即可播放。</p>
+    </div>
+
+    <h3 class="sub-head" style="margin-top:38px;">亲手试一试 · 画糖画 / 操纵皮影</h3>
+    <div class="craft-workshop">
+      <div class="craft-tools" style="margin-bottom:20px;">
+        <button class="craft-tool interact-tab active" data-tab="sugar">画糖画</button>
+        <button class="craft-tool interact-tab" data-tab="shadow">操纵皮影</button>
+      </div>
+      <div id="sugarPanel">
+        <div class="craft-tools">
+          <button class="craft-tool sugar-pattern active" data-pattern="dragon">糖龙</button>
+          <button class="craft-tool sugar-pattern" data-pattern="butterfly">蝴蝶</button>
+          <button class="craft-tool sugar-pattern" data-pattern="flower">糖花</button>
+        </div>
+        <div class="craft-canvas-wrap">
+          <canvas class="dye-canvas" id="sugarCanvas" width="520" height="390"></canvas>
+          <span class="craft-badge" id="sugarBadge"></span>
+        </div>
+        <p class="craft-status" id="sugarStatus"></p>
+        <div><button class="btn" id="sugarMain">擦干净石板 ↺</button></div>
+      </div>
+      <div id="shadowPanel" style="display:none;">
+        <div class="craft-canvas-wrap">
+          <canvas class="dye-canvas" id="shadowCanvas" width="520" height="390"></canvas>
+          <span class="craft-badge" id="shadowBadge"></span>
+        </div>
+        <p class="craft-status" id="shadowStatus"></p>
+        <div class="touch-pad" id="shadowPad">
+          <button data-act="left">←</button>
+          <button data-act="right">→</button>
+          <button data-act="bow">作揖</button>
+          <button data-act="turn">转身</button>
+        </div>
+        <div style="margin-top:14px;"><button class="btn" id="shadowReset">归位 ↺</button></div>
+      </div>
+    </div>
+  </section>
+
+      </div>
+      <div class="scroll-rod scroll-rod-bottom"></div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="brand"><span class="seal">拾</span><span class="brand-name">百工拾色</span></div>
+    <p class="footer-quote">颜色是从手上长出来的</p>
+    <div class="footer-links">
+      <a href="index.html?v=20261220pip">首页</a><a href="indigo.html?v=20261220pip">靛蓝</a><a href="vermilion.html?v=20261220pip">朱红</a><a href="boudoir.html?v=20261220pip">闺阁</a><a href="flow.html?v=20261220pip">流动</a><a href="quiz.html?v=20261220pip">拾色小考及留言</a>
+    </div>
+    <p class="footer-copy">非遗主题静态网站设计 · 百工拾色</p>
+  </footer>
+
+  <div class="back-top">↑</div>
+
+  <script src="js/common.js?v=20261219fit"></script>
+  <script src="js/carousel.js?v=20261219final"></script>
+  <script src="js/coverlightbox.js?v=20261221a"></script>
+  <script src="js/arcflip.js?v=20261220flip"></script>
+  <script src="js/interact.js?v=20261220shape2"></script>
+  <script src="js/heritage-timer.js?v=20261219timer3"></script>
+  <script>
+    document.querySelectorAll('.story-photo').forEach(photo => {
+      photo.addEventListener('click', () => {
+        const on = photo.classList.toggle('is-focused');
+        if (on) { photo.style.animation = 'none'; void photo.offsetWidth; photo.style.animation = ''; }
+      });
+    });
+  </script>
+  <script src="js/videopip.js?v=20261220pip"></script>
+</body>
+</html>

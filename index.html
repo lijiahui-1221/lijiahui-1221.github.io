@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>百工拾色 · 颜色是从手上长出来的</title>
+  <link rel="stylesheet" href="css/style.css?v=20261220pip">
+  <style>
+    /* ===== 首页专属样式 ===== */
+    .theme-indigo   { --theme: var(--indigo); --theme-bg: var(--indigo-bg); }
+    .theme-vermilion{ --theme: var(--vermilion); --theme-bg: var(--vermilion-bg); }
+    .theme-rouge    { --theme: var(--rouge); --theme-bg: var(--rouge-bg); }
+    .theme-flow     { --theme: var(--leather); --theme-bg: var(--leather-bg); }
+
+    /* 首页背景：敦煌纹样铺满视口，随滚动保持画框感 */
+    body {
+      background-color: #F4F0E8;
+      background-image: linear-gradient(rgba(255,255,255,.55), rgba(255,255,255,.55)), url("images/home_bg_dunhuang.jpg?v=20261220pip");
+      background-size: 100% 100%;
+      background-position: center center;
+      background-repeat: no-repeat;
+      background-attachment: fixed;
+    }
+
+    /* 板块分隔：红金晕染笔触，两端渐入 */
+    .ink-divider {
+      display: none;
+      position: relative; max-width: 1120px; height: 16px; margin: 10px auto 0;
+      background-image: url("images/section_divider_redgold_clean.png?v=20261220line");
+      background-size: 100% 100%; background-repeat: no-repeat;
+      -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 9%, #000 91%, transparent 100%);
+      mask-image: linear-gradient(90deg, transparent 0%, #000 9%, #000 91%, transparent 100%);
+      filter: brightness(1.14) saturate(1.2) drop-shadow(0 2px 3px rgba(120, 40, 30, .18));
+      opacity: 0; transform: none;
+      clip-path: inset(0 48% 0 48%);
+      transition: clip-path .9s ease, opacity .6s ease;
+    }
+    .ink-divider.reveal.visible { opacity: 1; transform: none; clip-path: inset(0 0 0 0); }
+
+    /* 首屏轮播舞台 */
+    .hero {
+      position: relative;
+      height: clamp(540px, 76vh, 720px);
+      min-height: 540px;
+      overflow: hidden;
+      background: var(--paper);
+    }
+    .hero-slides { position: absolute; inset: 0; }
+    .hero-slide {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity 0.6s ease, transform 6s linear;
+      background-size: cover;
+      background-position: center;
+      transform: scale(1.06);
+    }
+    .hero-slide.active { opacity: 1; transform: scale(1); }
+    /* 水墨远山 + 宣纸底纹：不再是纯色渐变，自带艺术质感；有照片时用 data-photo 覆盖 */
+    .hero-slide { background-blend-mode: multiply; }
+    .hero-slide::after {
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      background:
+        linear-gradient(90deg, rgba(244,240,232,.96) 0%, rgba(244,240,232,.88) 30%, rgba(244,240,232,.42) 58%, rgba(244,240,232,.16) 100%),
+        linear-gradient(0deg, rgba(244,240,232,.72), transparent 42%);
+    }
+    .hero .dust-layer { opacity: .38; }
+    .hero-slide-1 { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='240' viewBox='0 0 400 240'%3E%3Cpath d='M0 190 Q60 120 120 168 Q190 100 260 160 Q330 110 400 150 L400 240 L0 240Z' fill='%234E6E8E' opacity='0.12'/%3E%3Cpath d='M0 214 Q80 168 160 204 Q250 160 340 200 Q375 182 400 196 L400 240 L0 240Z' fill='%234E6E8E' opacity='0.08'/%3E%3C/svg%3E"), radial-gradient(circle at 68% 40%, rgba(78,110,142,.22), transparent 55%), linear-gradient(120deg, #DCE5EC 0%, #EEF2F5 45%, #F4F0E8 100%); background-size: cover, cover, cover; background-position: bottom, center, center; }
+    .hero-slide-2 { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='240' viewBox='0 0 400 240'%3E%3Cpath d='M0 190 Q60 120 120 168 Q190 100 260 160 Q330 110 400 150 L400 240 L0 240Z' fill='%23B4645C' opacity='0.11'/%3E%3Cpath d='M0 214 Q80 168 160 204 Q250 160 340 200 Q375 182 400 196 L400 240 L0 240Z' fill='%23B4645C' opacity='0.07'/%3E%3C/svg%3E"), radial-gradient(circle at 68% 40%, rgba(180,100,92,.2), transparent 55%), linear-gradient(120deg, #F2E2DF 0%, #F7ECEA 45%, #F4F0E8 100%); background-size: cover, cover, cover; background-position: bottom, center, center; }
+    .hero-slide-3 { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='240' viewBox='0 0 400 240'%3E%3Cpath d='M0 190 Q60 120 120 168 Q190 100 260 160 Q330 110 400 150 L400 240 L0 240Z' fill='%23D9ADA6' opacity='0.13'/%3E%3Cpath d='M0 214 Q80 168 160 204 Q250 160 340 200 Q375 182 400 196 L400 240 L0 240Z' fill='%23D9ADA6' opacity='0.09'/%3E%3C/svg%3E"), radial-gradient(circle at 68% 40%, rgba(217,173,166,.22), transparent 55%), linear-gradient(120deg, #F5E8E5 0%, #F8F0ED 45%, #F4F0E8 100%); background-size: cover, cover, cover; background-position: bottom, center, center; }
+    .hero-slide-4 { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='240' viewBox='0 0 400 240'%3E%3Cpath d='M0 190 Q60 120 120 168 Q190 100 260 160 Q330 110 400 150 L400 240 L0 240Z' fill='%23C9A063' opacity='0.13'/%3E%3Cpath d='M0 214 Q80 168 160 204 Q250 160 340 200 Q375 182 400 196 L400 240 L0 240Z' fill='%239C7048' opacity='0.08'/%3E%3C/svg%3E"), radial-gradient(circle at 68% 40%, rgba(201,160,99,.2), transparent 55%), linear-gradient(120deg, #EFE3D4 0%, #F5EDE2 45%, #F4F0E8 100%); background-size: cover, cover, cover; background-position: bottom, center, center; }
+
+    /* 左侧标题区 */
+    .hero-content {
+      position: relative; z-index: 5; max-width: 1200px; height: 100%;
+      margin: 0 auto; padding: 0 24px;
+      display: flex; flex-direction: column; justify-content: center;
+    }
+    .hero-brand { display: flex; align-items: center; gap: 14px; margin-bottom: 30px; }
+    .hero-title {
+      position: relative; display: inline-block; align-self: flex-start;
+      font-size: clamp(48px, 7.5vw, 92px); letter-spacing: 12px;
+      line-height: 1.15; color: var(--ink); margin-bottom: 26px;
+    }
+    .hero-title::after {
+      content: ""; position: absolute; left: 0; bottom: -10px; width: 100%; height: 6px;
+      background-image: url("images/divider_redline_clean.png?v=20261220hero");
+      background-size: 100% 100%; background-repeat: no-repeat;
+      opacity: .78;
+    }
+    .hero-slogan {
+      font-family: var(--font-title); font-size: clamp(18px, 2.4vw, 28px);
+      color: var(--theme); letter-spacing: 6px;
+    }
+    .hero-slogan-en {
+      display: none;
+      font-family: Georgia, serif; font-style: italic; font-size: 14px;
+      color: var(--ink-light); letter-spacing: 2px; margin-top: 8px;
+    }
+    .hero-desc { max-width: 460px; margin-top: 24px; font-size: 15px; color: var(--ink-light); line-height: 2; }
+    .hero-cta { margin-top: 36px; display: flex; gap: 16px; flex-wrap: wrap; }
+    .swapping { opacity: 0; transform: translateY(6px); }
+    .hero-slogan, .hero-slogan-en, .hero-desc, .hero-brand .brand-slogan { transition: opacity .18s ease, transform .18s ease, color .5s ease; }
+
+    /* 右侧 4 个小卡片 */
+    .hero-cards {
+      position: absolute; right: max(24px, calc((100vw - 1200px) / 2 + 24px));
+      top: 50%; transform: translateY(-50%); z-index: 6;
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .mini-card {
+      width: 184px; height: 112px; border-radius: 8px; overflow: hidden;
+      position: relative; cursor: pointer; border: 1px solid rgba(58,58,54,.18);
+      box-shadow: 0 8px 20px rgba(58,58,54,.12); transition: all 0.35s ease;
+      display: flex; align-items: flex-end; padding: 12px 14px;
+      background-size: cover; background-position: center;
+    }
+    .mini-card::before {
+      content: ""; position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(42,38,34,.82), rgba(42,38,34,.06) 68%);
+    }
+    .mini-card span { position: relative; color: #fff; font-family: var(--font-title); font-size: 16px; letter-spacing: 1px; line-height: 1.5; }
+    .mini-card:hover { transform: translateX(-6px); box-shadow: 0 12px 26px rgba(58,58,54,.18); }
+    .mini-card.active { border-color: var(--theme); box-shadow: 0 0 0 2px rgba(255,255,255,.7), 0 12px 26px rgba(58,58,54,.18); }
+    .mini-card-1 { background: linear-gradient(135deg, #6E8FAE, #B4C9D8); }
+    .mini-card-2 { background: linear-gradient(135deg, #B4645C, #E0B0AB); }
+    .mini-card-3 { background: linear-gradient(135deg, #C98FA0, #E9CCD3); }
+    .mini-card-4 { background: linear-gradient(135deg, #9C7048, #CFB08A); }
+
+    .hero-dots { position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%); z-index: 7; display: flex; gap: 10px; }
+    .hero-dot { width: 9px; height: 9px; border-radius: 50%; background: rgba(58,58,54,0.25); cursor: pointer; transition: all 0.3s ease; }
+    .hero-dot.active { background: var(--theme); width: 26px; border-radius: 5px; }
+
+    /* 数据条 */
+    .stat-strip { background: var(--ink); color: var(--paper); }
+    .stat-inner { max-width: 1200px; margin: 0 auto; padding: 34px 24px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; text-align: center; }
+    .stat-num { font-family: var(--font-title); font-size: 38px; color: var(--paper); line-height: 1; }
+    .stat-num small { font-size: 16px; opacity: .7; }
+    .stat-label { font-size: 12px; letter-spacing: 3px; opacity: .7; margin-top: 10px; }
+
+    /* 展区预告区 · 圆形图片 + 下方标签 */
+    .zones { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; margin-top: 20px; justify-items: center; align-items: start; }
+    .zone-card {
+      width: 100%; max-width: 300px; padding: 0; border-radius: 0;
+      background: transparent; overflow: visible;
+      display: flex; flex-direction: column; align-items: center;
+      text-align: center; cursor: pointer; text-decoration: none;
+    }
+    .zone-orb {
+      position: relative; width: 100%; aspect-ratio: 1 / 1; border-radius: 50%;
+      background: var(--theme-bg); overflow: hidden;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.55), 0 10px 26px rgba(58,58,54,.10);
+      transition: transform .35s ease, box-shadow .35s ease;
+    }
+    .zone-orb::before {
+      content: ""; position: absolute; inset: 0;
+      background-image: var(--zone-image, none);
+      background-size: cover; background-repeat: no-repeat; background-position: center 42%;
+      background-color: #fffdf8; z-index: 0;
+    }
+    .zone-orb::after {
+      content: ""; position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
+      box-shadow: inset 0 0 0 6px var(--theme-bg), inset 0 0 0 7px rgba(255,255,255,.45);
+      z-index: 1;
+    }
+    .zone-card:hover .zone-orb { transform: translateY(-6px); box-shadow: var(--shadow-soft); }
+    .zone-label { display: flex; flex-direction: column; align-items: center; gap: 6px; margin-top: 16px; }
+    .zone-num { display: none; }
+    .zone-name {
+      font-family: var(--font-title); font-size: 25px; color: var(--ink);
+      letter-spacing: 4px; line-height: 1.2;
+    }
+    .zone-crafts { font-size: 12px; color: var(--ink-light); line-height: 1.7; max-width: 250px; }
+    .zone-link {
+      margin-top: 2px; font-size: 11.5px; color: var(--theme); display: inline-block;
+      padding: 3px 12px; border: 1px solid var(--theme); border-radius: 999px;
+      background: transparent; transition: background .3s ease, color .3s ease;
+    }
+    .zone-card:hover .zone-link { background: var(--theme); color: #fff; }
+
+    /* 八门手艺图谱 */
+    .craft-atlas { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-top: 34px; }
+    .atlas-item {
+      position: relative; border-radius: 14px; overflow: hidden; padding: 30px 20px 24px;
+      min-height: 190px; display: flex; flex-direction: column; justify-content: flex-end;
+      color: #fff; transition: transform .4s ease, box-shadow .4s ease; cursor: pointer;
+      background-size: cover; background-position: center;
+    }
+    .atlas-item::after { content:""; position:absolute; inset:0; background:linear-gradient(to top, rgba(40,38,34,.78), rgba(40,38,34,.05) 70%); z-index:0; }
+    .atlas-item:hover { transform: translateY(-6px); box-shadow: var(--shadow-soft); }
+    .atlas-item > * { position: relative; z-index: 1; }
+    .atlas-cn { font-family: var(--font-title); font-size: 24px; letter-spacing: 3px; }
+    .atlas-en { font-family: Georgia, serif; font-size: 11px; letter-spacing: 2px; opacity: .8; margin-top: 4px; text-transform: uppercase; }
+    .atlas-line { font-size: 12px; line-height: 1.8; opacity: .92; margin-top: 12px; border-top: 1px solid rgba(255,255,255,.3); padding-top: 10px; }
+    .atlas-a1 { background: linear-gradient(150deg,#4E6E8E,#8FA8BC); }
+    .atlas-a2 { background: linear-gradient(150deg,#B4645C,#D89A94); }
+    .atlas-a3 { background: linear-gradient(150deg,#A8566B,#D79AAE); }
+    .atlas-a4 { background: linear-gradient(150deg,#D9ADA6,#ECD3CE); }
+    .atlas-a5 { background: linear-gradient(150deg,#7A9A92,#AEC6BE); }
+    .atlas-a6 { background: linear-gradient(150deg,#9C9486,#CFC6B6); }
+    .atlas-a7 { background: linear-gradient(150deg,#C9A063,#E3C68F); }
+    .atlas-a8 { background: linear-gradient(150deg,#9C7048,#C9A27A); }
+
+    /* 工序掠影 */
+    .process-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; margin-top: 34px;
+      position: relative; border-radius: 18px; overflow: hidden;
+      background-image: linear-gradient(180deg, rgba(255,255,255,.86), rgba(247,242,233,.92)), url("images/scroll_paper2.jpg");
+      background-size: cover; box-shadow: 0 10px 26px rgba(58,58,54,.06);
+      border: 1px solid rgba(58,58,54,.08);
+    }
+    .process-grid::before {
+      content: ""; position: absolute; left: 6%; right: 6%; top: 22px; height: 1px; z-index: 0;
+      background: repeating-linear-gradient(90deg, rgba(58,58,54,.22) 0 5px, transparent 5px 11px);
+    }
+    .process-cell {
+      padding: 34px 20px 24px; position: relative; overflow: hidden;
+      border-right: 1px dashed rgba(58,58,54,.12); transition: background .3s ease, transform .3s ease;
+    }
+    .process-cell:last-child { border-right: none; }
+    .process-cell::after {
+      content: attr(data-num); position: absolute; right: 6px; bottom: -20px;
+      font: italic 90px/1 Georgia, serif; color: var(--cell, var(--theme)); opacity: .09;
+      pointer-events: none;
+    }
+    .process-cell + .process-cell::before {
+      content: ""; position: absolute; left: -9px; top: 50%; width: 16px; height: 16px; z-index: 2;
+      border-top: 1px solid rgba(58,58,54,.24); border-right: 1px solid rgba(58,58,54,.24);
+      transform: translateY(-50%) rotate(45deg); background: var(--paper);
+    }
+    .process-cell:hover { background: var(--cell-bg, var(--theme-bg)); transform: translateY(-3px); }
+    .process-icon {
+      width: 46px; height: 46px; border-radius: 50%; margin-bottom: 14px;
+      display: grid; place-items: center; position: relative; z-index: 1;
+      background: var(--cell-bg, var(--theme-bg)); border: 1px solid var(--cell, var(--theme));
+      box-shadow: 0 4px 12px rgba(58,58,54,.06);
+    }
+    .process-icon svg { width: 27px; height: 27px; fill: none; stroke: var(--cell, var(--theme)); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+    .process-step {
+      display: inline-block; font-family: var(--font-title); font-size: 11px; letter-spacing: 2px;
+      color: var(--cell, var(--theme)); padding: 3px 10px; border: 1px solid var(--cell, var(--theme));
+      border-radius: 999px; position: relative; z-index: 1;
+    }
+    .process-name { font-family: var(--font-title); font-size: 21px; color: var(--ink); margin: 10px 0 8px; position: relative; z-index: 1; }
+    .process-desc { font-size: 12px; color: var(--ink-light); line-height: 1.8; position: relative; z-index: 1; }
+    .process-detail {
+      margin-top: 16px; padding-top: 12px; position: relative; z-index: 1;
+      border-top: 1px dashed rgba(58,58,54,.16);
+      display: flex; flex-direction: column; gap: 7px;
+    }
+    .process-detail span { font-size: 11px; line-height: 1.7; color: var(--ink-light); }
+    .process-detail b { color: var(--cell, var(--theme)); font-weight: 500; letter-spacing: 1px; }
+    .process-note {
+      margin-top: 16px; padding: 14px 20px; border-radius: var(--radius);
+      background: var(--paper-deep); border: 1px solid rgba(58,58,54,.1);
+      font-family: var(--font-title); font-size: 14px; letter-spacing: 1px; color: var(--ink);
+      text-align: center;
+    }
+    .process-note b { color: var(--vermilion); font-weight: 500; margin-right: 10px; }
+    .process-tag {
+      position: absolute; right: 14px; top: 14px; z-index: 1;
+      font-family: var(--font-title); font-size: 10px; letter-spacing: 2px;
+      color: var(--cell, var(--theme)); opacity: .72;
+    }
+
+    /* 要闻分类（可点击 tab） */
+    .news-wrap { margin-top: 34px; }
+    .news-tabs { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 22px; }
+    .news-tab { padding: 10px 22px; border: 1px solid var(--theme); border-radius: 24px; background: transparent; color: var(--theme); font-size: 14px; cursor: pointer; transition: all .3s ease; font-family: var(--font-body); }
+    .news-tab.active, .news-tab:hover { background: var(--theme); color: #fff; }
+    .news-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .news-item { background: #fff; border-radius: 12px; padding: 24px; box-shadow: var(--shadow-soft); cursor: pointer; transition: transform .3s ease; border-top: 3px solid var(--theme); }
+    .news-item:hover { transform: translateY(-5px); }
+    .news-cat { font-size: 11px; color: var(--theme); letter-spacing: 2px; }
+    .news-title { font-family: var(--font-title); font-size: 18px; color: var(--ink); margin: 10px 0; }
+    .news-text { font-size: 12px; color: var(--ink-light); line-height: 1.6; }
+    .news-more { display: none; margin-top: 12px; font-size: 13px; color: var(--ink); line-height: 1.9; border-top: 1px dashed rgba(58,58,54,.15); padding-top: 12px; }
+    .news-item.open .news-more { display: block; }
+
+    /* 答题横幅 + 底部照灯 */
+    .quiz-banner {
+      position: relative; overflow: hidden; text-align: center; padding: 76px 24px;
+      background: linear-gradient(120deg, #EBDCCB, #F4F0E8);
+    }
+    .quiz-banner::before {
+      content:""; position:absolute; left:50%; top:-120px; transform:translateX(-50%);
+      width: 460px; height: 460px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,250,235,.9) 0%, rgba(255,250,235,0) 68%);
+      animation: spotlight 6s ease-in-out infinite;
+    }
+    @keyframes spotlight { 0%,100%{opacity:.55; transform:translateX(-50%) scale(1);} 50%{opacity:.95; transform:translateX(-50%) scale(1.12);} }
+    .quiz-banner > * { position: relative; z-index: 1; }
+    .quiz-banner h2 { font-size: 32px; color: var(--ink); margin-bottom: 14px; font-family: var(--font-title); }
+    .quiz-banner p { color: var(--ink-light); margin-bottom: 28px; line-height: 1.9; }
+
+    /* 留言入口区 */
+    .letter-invite { background: var(--paper-deep); text-align: center; padding: 90px 24px; }
+    .letter-invite h2 { font-size: 32px; color: var(--ink); margin-bottom: 16px; font-family: var(--font-title); }
+    .letter-invite p { color: var(--ink-light); margin-bottom: 28px; line-height: 1.9; }
+
+    @media (max-width: 980px) {
+      .hero-cards { display: none; }
+      .zones, .craft-atlas { grid-template-columns: repeat(2, 1fr); }
+      .process-grid { grid-template-columns: repeat(2, 1fr); }
+      .process-cell:nth-child(2) { border-right: none; }
+      .news-list { grid-template-columns: 1fr; }
+      .stat-inner { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 560px) {
+      .zones, .craft-atlas, .process-grid { grid-template-columns: 1fr; }
+      .hero-title { letter-spacing: 10px; }
+    }
+
+    /* ===== 首页板块整体压低：保留分区结构，只压缩高度 ===== */
+    .hero { height: clamp(440px, 60vh, 560px); min-height: 440px; }
+    .section { padding: 32px 24px !important; }
+    .section-title {
+      position: relative; display: block; width: 100%;
+      font-family: "LXGW WenKai", "霞鹜文楷", "STKaiti", "KaiTi", serif;
+      font-size: 42px; font-weight: 700; letter-spacing: 6px; margin-bottom: 12px;
+      background: linear-gradient(100deg, #2E6E8E 0%, #C9A063 25%, #A8566B 50%, #7A9A92 75%, #9C7048 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      -webkit-text-stroke: .5px rgba(58,45,35,.32);
+      filter: drop-shadow(1px 2px 0 rgba(255,255,255,.62)) drop-shadow(0 5px 9px rgba(90,45,35,.24));
+      padding-bottom: 26px;
+    }
+    .section-title::after {
+      content: ""; position: absolute; left: 0; bottom: 6px; width: 100%; height: 6px;
+      background-image: url("images/divider_redline_clean.png?v=20261220line");
+      background-size: 100% 100%; background-repeat: no-repeat;
+      -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 5%, #000 95%, transparent 100%);
+      mask-image: linear-gradient(90deg, transparent 0%, #000 5%, #000 95%, transparent 100%);
+      filter: brightness(1.12) saturate(1.18) drop-shadow(0 2px 2px rgba(120,40,30,.12));
+      clip-path: inset(0 50% 0 50%); opacity: .62;
+      transition: clip-path 1s ease .12s;
+    }
+    .section-title.reveal.visible::after { clip-path: inset(0 0 0 0); }
+    .section-subtitle { margin-top: 14px; color: var(--ink-light); }
+
+    /* ===== 非遗档案数据库 ===== */
+    .archive-lead { max-width: 1000px; margin: 16px auto 0; font-size: 14px; line-height: 2.05; color: var(--ink-light); text-indent: 2em; }
+    .archive-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-top: 26px; }
+    .archive-card {
+      position: relative; background: var(--paper); border: 1px solid rgba(58,58,54,.12);
+      border-radius: var(--radius); overflow: hidden;
+      box-shadow: 0 6px 18px rgba(58,58,54,.05);
+      transition: transform .35s ease, box-shadow .35s ease;
+      display: flex; flex-direction: column;
+      color: inherit; text-decoration: none;
+    }
+    .archive-card:hover { transform: translateY(-6px); box-shadow: var(--shadow-soft); }
+    .archive-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    .archive-photo { position: relative; height: 120px; background-image: var(--arc-img); background-size: cover; background-position: center; filter: saturate(.94); }
+    .archive-photo::after { content:""; position:absolute; inset:0; background: linear-gradient(180deg, rgba(42,34,30,.02), rgba(42,34,30,.44)); }
+    .archive-no {
+      position: absolute; top: 10px; left: 12px; z-index: 2;
+      font-family: var(--font-title); font-size: 11px; letter-spacing: 2px; color: #fff;
+      background: rgba(42,34,30,.55); border: 1px solid rgba(255,255,255,.35);
+      padding: 2px 10px; border-radius: 999px;
+    }
+    .archive-body { position: relative; padding: 18px 16px 18px; flex: 1; }
+    .archive-body::before { content:""; position:absolute; left:0; top:0; bottom:0; width:3px; background: var(--accent); }
+    .archive-icon {
+      position: absolute; top: -26px; right: 14px; width: 46px; height: 46px; border-radius: 50%;
+      background: var(--paper); border: 1px solid var(--accent); display: flex; align-items:center; justify-content:center;
+      box-shadow: 0 3px 9px rgba(58,58,54,.14);
+    }
+    .archive-icon svg { width: 23px; height: 23px; fill:none; stroke: var(--accent); stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
+    .archive-name { font-family: var(--font-title); font-size: 21px; color: var(--accent); margin: 4px 0 10px; letter-spacing: 2px; }
+    .archive-desc { font-size: 12.5px; line-height: 1.9; color: var(--ink); text-indent: 2em; }
+    .archive-fields {
+      margin-top: 12px; padding-top: 10px; border-top: 1px dashed rgba(58,58,54,.16);
+      font-size: 11px; color: var(--ink-light); letter-spacing: .5px; line-height: 1.75;
+    }
+    .archive-fields b { color: var(--accent); font-weight: 500; }
+    .archive-search {
+      margin-top: 10px; font-size: 11px; letter-spacing: 1px;
+      color: var(--accent); text-align: right;
+    }
+    .archive-search::after { content: " ↗"; }
+    .archive-flow {
+      display:flex; align-items:center; justify-content:center; gap: 16px; flex-wrap:wrap;
+      margin-top: 26px; padding: 16px 20px; border-radius: var(--radius);
+      background: var(--paper-deep); border: 1px solid rgba(58,58,54,.1);
+    }
+    .archive-flow span { font-family: var(--font-title); font-size: 14px; color: var(--ink); letter-spacing: 2px; }
+    .archive-flow i { font-style: normal; color: var(--vermilion); font-size: 17px; }
+    @media (max-width: 900px) { .archive-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 600px) { .archive-grid { grid-template-columns: 1fr; } }
+    .stat-inner { padding: 22px 24px; }
+    .stat-num { font-size: 32px; }
+    .stat-label { margin-top: 6px; }
+
+    /* 四色展区：圆圈放大、文字移到圈外 */
+    .zones { gap: 18px; margin-top: 14px; }
+    .zone-card { max-width: 260px; }
+    .zone-label { margin-top: 12px; gap: 4px; }
+    .zone-name { font-size: 22px; letter-spacing: 3px; }
+    .zone-crafts { font-size: 11.5px; line-height: 1.6; }
+    .zone-link { font-size: 10.5px; padding: 2px 10px; }
+
+    /* 八门手艺图谱：卡片压扁 */
+    .craft-atlas { gap: 14px; margin-top: 22px; }
+    .atlas-item { min-height: 124px; padding: 16px 14px 14px; }
+    .atlas-cn { font-size: 22px; }
+    .atlas-line { margin-top: 8px; padding-top: 8px; }
+
+    /* 工序掠影：保留紧凑，但增加图标与层次 */
+    .process-grid { margin-top: 22px; }
+    .process-cell { padding: 20px 14px 18px; }
+    .process-icon { width: 36px; height: 36px; margin-bottom: 10px; }
+    .process-icon svg { width: 22px; height: 22px; }
+    .process-name { margin: 7px 0 6px; font-size: 19px; }
+    .process-desc { font-size: 11.5px; line-height: 1.65; }
+    .process-detail { margin-top: 12px; padding-top: 10px; gap: 5px; }
+    .process-detail span { font-size: 10.5px; }
+    .process-tag { right: 10px; top: 10px; }
+
+    /* 手作要闻 */
+    .news-wrap { margin-top: 22px; }
+    .news-tabs { margin-bottom: 16px; }
+    .news-list { gap: 14px; }
+    .news-item { padding: 14px 16px; }
+    .news-title { margin: 8px 0; font-size: 17px; }
+
+    /* 手艺影像：四张照片翻转卡 */
+    .craft-flip-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px;
+      max-width: 1080px; margin: 24px auto 0;
+    }
+    .craft-flip-card {
+      position: relative; height: 340px; perspective: 1000px; cursor: pointer;
+      border-radius: 12px;
+    }
+    .craft-flip-inner {
+      position: relative; width: 100%; height: 100%;
+      transform-style: preserve-3d; transition: transform .65s cubic-bezier(.2,.75,.25,1);
+    }
+    .craft-flip-card.is-flipped .craft-flip-inner { transform: rotateY(180deg); }
+    .craft-flip-face {
+      position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+      border-radius: 12px; overflow: hidden;
+      border: 1px solid rgba(58,58,54,.12); background: var(--paper-deep);
+      box-shadow: 0 10px 24px rgba(58,58,54,.10);
+    }
+    .craft-flip-front { display: flex; flex-direction: column; }
+    .craft-flip-photo {
+      flex: 1; min-height: 0; background-image: var(--photo);
+      background-size: cover; background-position: var(--pos, center);
+      border-bottom: 1px solid rgba(58,58,54,.08);
+    }
+    .craft-flip-caption {
+      display: flex; align-items: center; justify-content: center; gap: 9px;
+      height: 54px; background: rgba(255,255,255,.72);
+      font-family: var(--font-title); font-size: 19px; letter-spacing: 2px; color: var(--ink);
+    }
+    .craft-flip-dot {
+      width: 8px; height: 8px; border-radius: 50%; background: var(--accent, var(--vermilion));
+      box-shadow: 0 0 0 3px rgba(255,255,255,.75);
+    }
+    .craft-flip-back {
+      transform: rotateY(180deg); padding: 26px 22px 20px;
+      display: flex; flex-direction: column;
+      background-image: linear-gradient(180deg, rgba(255,255,255,.92), rgba(247,242,233,.96)), url("images/scroll_paper2.jpg");
+      background-size: cover;
+    }
+    .craft-flip-back::before {
+      content: ""; position: absolute; left: 14px; top: 14px; bottom: 14px; width: 3px; border-radius: 2px;
+      background: var(--accent, var(--vermilion)); opacity: .72;
+    }
+    .craft-back-title {
+      font-family: var(--font-title); font-size: 22px; letter-spacing: 2px; color: var(--accent, var(--vermilion));
+      margin: 0 0 14px;
+    }
+    .craft-back-text {
+      font-size: 13px; line-height: 1.9; color: var(--ink);
+      text-align: justify; text-indent: 0; flex: 1;
+    }
+    .craft-back-hint {
+      display: block; margin-top: 12px; font-size: 11px; letter-spacing: 1px;
+      color: var(--ink-light); text-align: right;
+    }
+    @media (max-width: 760px) {
+      .craft-flip-grid { grid-template-columns: repeat(2, 1fr); gap: 14px; }
+      .craft-flip-card { height: 300px; }
+      .craft-back-text { font-size: 12px; line-height: 1.75; }
+    }
+
+    /* 答题横幅 / 留言邀请 */
+    .quiz-banner { padding: 44px 24px; }
+    .quiz-banner h2, .letter-invite h2 { margin-bottom: 10px; font-size: 28px; }
+    .letter-invite { padding: 48px 24px; }
+  </style>
+</head>
+<body>
+
+  <!-- 导航栏 -->
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="index.html?v=20261220pip" class="brand">
+        <span class="seal">拾</span>
+        <span>
+          <span class="brand-name">百工拾色</span>
+          <span class="brand-slogan">颜色是从手上长出来的</span>
+        </span>
+      </a>
+      <div class="nav-links">
+        <a href="index.html?v=20261220pip">首页</a>
+        <a href="indigo.html?v=20261220pip">靛蓝</a>
+        <a href="vermilion.html?v=20261220pip">朱红</a>
+        <a href="boudoir.html?v=20261220pip">闺阁</a>
+        <a href="flow.html?v=20261220pip">流动</a>
+        <a href="quiz.html?v=20261220pip">拾色小考及留言</a>
+        
+      </div>
+      <div class="color-dots">
+        <a href="indigo.html?v=20261220pip" class="color-dot" data-color="indigo" title="靛蓝·扎染"></a>
+        <a href="vermilion.html?v=20261220pip" class="color-dot" data-color="vermilion" title="朱红·剪纸京剧"></a>
+        <a href="boudoir.html?v=20261220pip" class="color-dot" data-color="rouge" title="闺阁·绒花绣扇"></a>
+        <a href="flow.html?v=20261220pip" class="color-dot" data-color="flow" title="流动·糖画皮影"></a>
+      </div>
+      <button class="menu-toggle">☰</button>
+    </div>
+  </nav>
+
+  <!-- 首屏轮播 -->
+  <header class="hero" id="hero">
+    <div class="hero-slides">
+      <div class="hero-slide hero-slide-1 active" data-photo="images/hero_gen_indigo.jpg?v=20261220gen"></div>
+      <div class="hero-slide hero-slide-2" data-photo="images/hero_gen_vermilion.jpg?v=20261220gen"></div>
+      <div class="hero-slide hero-slide-3" data-photo="images/hero_gen_boudoir.jpg?v=20261220gen"></div>
+      <div class="hero-slide hero-slide-4" data-photo="images/hero_gen_flow.jpg?v=20261220gen"></div>
+    </div>
+    <div class="dust-layer" data-particle="silk" data-count="12"></div>
+
+    <div class="hero-content">
+      <div class="hero-brand">
+        <span class="seal">拾</span>
+        <span class="brand-slogan" id="heroKicker">国家级非遗 · 五色手作</span>
+      </div>
+      <h1 class="hero-title">百工拾色</h1>
+      <p class="hero-slogan" id="heroSlogan">非遗，是从手上长出来的</p>
+      <p class="hero-slogan-en" id="heroSloganEn">Heritage grows from the hands</p>
+      <p class="hero-desc" id="heroDesc">
+        蓝靛在布上呼吸，红纸在剪下生花，绒丝在指尖立起。
+        这里是八项国家级非物质文化遗产——请随手拾起一种颜色，走进它背后的故事。
+      </p>
+      <div class="hero-cta">
+        <a href="#zones" class="btn btn-filled">开始寻色</a>
+        <a href="quiz.html?v=20261220pip" class="btn">拾色小考及留言</a>
+      </div>
+    </div>
+
+    <div class="hero-cards">
+      <a href="indigo.html?v=20261220pip" class="mini-card mini-card-1 active" data-target="0" data-photo="images/hero_gen_indigo.jpg?v=20261220gen"><span>靛蓝 · 扎染</span></a>
+      <a href="vermilion.html?v=20261220pip" class="mini-card mini-card-2" data-target="1" data-photo="images/hero_gen_vermilion.jpg?v=20261220gen"><span>朱红 · 剪纸京剧</span></a>
+      <a href="boudoir.html?v=20261220pip" class="mini-card mini-card-3" data-target="2" data-photo="images/hero_gen_boudoir.jpg?v=20261220gen"><span>闺阁 · 绒花绣扇</span></a>
+      <a href="flow.html?v=20261220pip" class="mini-card mini-card-4" data-target="3" data-photo="images/hero_gen_flow.jpg?v=20261220gen"><span>流动 · 糖画皮影</span></a>
+    </div>
+
+    <div class="hero-dots" id="heroDots">
+      <span class="hero-dot active" data-index="0"></span>
+      <span class="hero-dot" data-index="1"></span>
+      <span class="hero-dot" data-index="2"></span>
+      <span class="hero-dot" data-index="3"></span>
+    </div>
+  </header>
+
+  <!-- 数据条 -->
+  <section class="stat-strip">
+    <div class="stat-inner">
+      <div class="stat-num reveal">8<small> 门</small></div><div class="stat-label">非遗手艺</div>
+      <div class="stat-num reveal">4<small> 区</small></div><div class="stat-label">色彩展区</div>
+      <div class="stat-num reveal">5<small> 色</small></div><div class="stat-label">色谱线索</div>
+      <div class="stat-num reveal">∞</div><div class="stat-label">一双手的可能</div>
+    </div>
+  </section>
+
+  <!-- 四大展区预告 -->
+  <div class="ink-divider reveal"></div>
+  <section class="section" id="zones">
+    <h2 class="section-title reveal">四色展区</h2>
+    <p class="section-subtitle reveal">以颜色为路，八门非遗分作四个展区</p>
+    <div class="zones">
+      <a href="indigo.html?v=20261220pip" class="zone-card theme-indigo reveal glow-on-hover" style="--zone-image:url('images/zone_indigo.jpg?v=20261220pip');">
+        <span class="zone-orb"></span>
+        <span class="zone-label">
+          <span class="zone-name">靛蓝</span>
+          <span class="zone-crafts">扎染<br>七日的蓝靛，扎得越紧，留白越像意外</span>
+          <span class="zone-link">进入展区 →</span>
+        </span>
+      </a>
+      <a href="vermilion.html?v=20261220pip" class="zone-card theme-vermilion reveal glow-on-hover" style="--zone-image:url('images/zone_vermilion.jpg?v=20261220pip');">
+        <span class="zone-orb"></span>
+        <span class="zone-label">
+          <span class="zone-name">朱红</span>
+          <span class="zone-crafts">剪纸 · 京剧<br>下刀前先想好哪里不剪；脸谱是性格说明书</span>
+          <span class="zone-link">进入展区 →</span>
+        </span>
+      </a>
+      <a href="boudoir.html?v=20261220pip" class="zone-card theme-rouge reveal glow-on-hover" style="--zone-image:url('images/zone_boudoir.jpg?v=20261220pip');">
+        <span class="zone-orb"></span>
+        <span class="zone-label">
+          <span class="zone-name">闺阁</span>
+          <span class="zone-crafts">绒花 · 苏绣 · 团扇<br>劈丝三十二根，猫眼绣二十八层，圆扇不开口</span>
+          <span class="zone-link">进入展区 →</span>
+        </span>
+      </a>
+      <a href="flow.html?v=20261220pip" class="zone-card theme-flow reveal glow-on-hover" style="--zone-image:url('images/zone_flow.jpg?v=20261220pip');">
+        <span class="zone-orb"></span>
+        <span class="zone-label">
+          <span class="zone-name">流动</span>
+          <span class="zone-crafts">糖画 · 皮影<br>一勺糖三秒成型；一方幕布，幕后操纵悲欢</span>
+          <span class="zone-link">进入展区 →</span>
+        </span>
+      </a>
+    </div>
+  </section>
+
+  <!-- 八门手艺图谱 -->
+  <div class="ink-divider reveal"></div>
+  <section class="section">
+    <h2 class="section-title reveal">八门手艺图谱</h2>
+    <p class="section-subtitle reveal">每一门，都藏着一个具体的数字与动作</p>
+    <div class="craft-atlas">
+      <a href="indigo.html?v=20261220pip" class="atlas-item atlas-a1 reveal" data-photo="images/banner_zhanran.jpg"><span class="atlas-cn">扎染</span><span class="atlas-en">Tie-dye</span><span class="atlas-line">蓝靛发酵七日，扎得越紧，留白越像意外。</span></a>
+      <a href="vermilion.html?v=20261220pip" class="atlas-item atlas-a2 reveal" data-photo="images/banner_jianzhi.jpg"><span class="atlas-cn">剪纸</span><span class="atlas-en">Paper Cutting</span><span class="atlas-line">下刀前，先想好哪里不剪。</span></a>
+      <a href="vermilion.html?v=20261220pip" class="atlas-item atlas-a3 reveal" data-photo="images/banner_jingju.jpg"><span class="atlas-cn">京剧</span><span class="atlas-en">Peking Opera</span><span class="atlas-line">白脸多疑，红脸忠勇——脸谱是性格说明书。</span></a>
+      <a href="boudoir.html?v=20261220pip" class="atlas-item atlas-a4 reveal" data-photo="images/banner_ronghua.jpg"><span class="atlas-cn">绒花</span><span class="atlas-en">Velvet Flower</span><span class="atlas-line">蚕丝劈到三十二根，才算够细。</span></a>
+      <a href="boudoir.html?v=20261220pip" class="atlas-item atlas-a5 reveal" data-photo="images/banner_suxiu.jpg"><span class="atlas-cn">苏绣</span><span class="atlas-en">Suzhou Embroidery</span><span class="atlas-line">一根丝劈成十六丝，猫眼要绣二十八层。</span></a>
+      <a href="boudoir.html?v=20261220pip" class="atlas-item atlas-a6 reveal" data-photo="images/banner_tuanshan.jpg"><span class="atlas-cn">团扇</span><span class="atlas-en">Round Fan</span><span class="atlas-line">圆扇不开口，遮面比语言更含蓄。</span></a>
+      <a href="flow.html?v=20261220pip" class="atlas-item atlas-a7 reveal" data-photo="images/banner_tanghua.jpg"><span class="atlas-cn">糖画</span><span class="atlas-en">Sugar Painting</span><span class="atlas-line">一勺糖三秒成型，手的转速决定龙尾的长短。</span></a>
+      <a href="flow.html?v=20261220pip" class="atlas-item atlas-a8 reveal" data-photo="images/banner_piying.jpg"><span class="atlas-cn">皮影</span><span class="atlas-en">Shadow Puppetry</span><span class="atlas-line">一方幕布，几根竹杆，操纵千古悲欢。</span></a>
+    </div>
+  </section>
+
+  <!-- 工序掠影 -->
+  <div class="ink-divider reveal"></div>
+  <section class="section">
+    <h2 class="section-title reveal">一双手的功夫</h2>
+    <p class="section-subtitle reveal">手艺不神秘，是把简单的动作重复到极致</p>
+    <p class="archive-lead reveal">一门手艺看上去只有几分钟的表演，背后却是长年累月的准备。备料、起形、成形、成韵，四步走完，一块布、一张纸、一根丝才有了神情。下面把每一步拆开来看：要花多久，凭什么判断，功夫又藏在哪里。</p>
+    <div class="process-grid">
+      <div class="process-cell reveal" data-num="01" style="--cell:#4E6E8E;--cell-bg:#EAF0F4;">
+        <span class="process-tag">染 · 备</span>
+        <div class="process-icon"><svg viewBox="0 0 32 32"><path d="M7 5c4 3-2 6 2 10s-2 7 2 11"/><path d="M16 5c4 3-2 6 2 10s-2 7 2 11"/><path d="M25 5c4 3-2 6 2 10s-2 7 2 11"/></svg></div>
+        <div class="process-step">工序 · 壹</div>
+        <div class="process-name">备料</div>
+        <div class="process-desc">蓝靛要发酵七日，蚕丝要劈成三十二根。所有惊艳，都从笨拙的准备开始。</div>
+        <div class="process-detail">
+          <span><b>要多久</b> · 染缸养七日，丝线劈半日，急不得。</span>
+          <span><b>凭什么</b> · 看缸面浮起的紫沫，摸丝线是否均匀。</span>
+          <span><b>见功夫</b> · 准备越笨拙，落手时越稳当。</span>
+        </div>
+      </div>
+      <div class="process-cell reveal" data-num="02" style="--cell:#B4645C;--cell-bg:#F6E8E5;">
+        <span class="process-tag">剪 · 起</span>
+        <div class="process-icon"><svg viewBox="0 0 32 32"><circle cx="8" cy="24" r="4"/><circle cx="24" cy="24" r="4"/><path d="M10.5 21 24 6"/><path d="M21.5 21 8 6"/><path d="M16 14 20 18"/></svg></div>
+        <div class="process-step">工序 · 贰</div>
+        <div class="process-name">起形</div>
+        <div class="process-desc">扎结、折纸、勾条、熔糖——让形状在手里一点点立起来，急不得。</div>
+        <div class="process-detail">
+          <span><b>要多久</b> · 折纸定位、勾条绕线，一步都不能跳。</span>
+          <span><b>凭什么</b> · 扎紧处留白，折痕处定纹样。</span>
+          <span><b>见功夫</b> · 形状先立住，神采才慢慢来。</span>
+        </div>
+      </div>
+      <div class="process-cell reveal" data-num="03" style="--cell:#9C7048;--cell-bg:#F3EBDD;">
+        <span class="process-tag">绣 · 成</span>
+        <div class="process-icon"><svg viewBox="0 0 32 32"><path d="M6 26 24 8"/><path d="M22 6l4 4"/><path d="M5 28c5-1 6-5 10-6"/><path d="M9 20c3 0 5 2 6 5"/></svg></div>
+        <div class="process-step">工序 · 叁</div>
+        <div class="process-name">成形</div>
+        <div class="process-desc">入缸、下刀、攒花、浇糖。决定成败的，常常是那一下手腕的力道。</div>
+        <div class="process-detail">
+          <span><b>要多久</b> · 入缸三浸三晾，下刀一气呵成。</span>
+          <span><b>凭什么</b> · 手腕发力，眼睛跟着刀锋走。</span>
+          <span><b>见功夫</b> · 成败常在那一瞬间的分寸。</span>
+        </div>
+      </div>
+      <div class="process-cell reveal" data-num="04" style="--cell:#8C6A86;--cell-bg:#F0E9F0;">
+        <span class="process-tag">戏 · 韵</span>
+        <div class="process-icon"><svg viewBox="0 0 32 32"><path d="M6 11c4-4 16-4 20 0l-2 11c-4 4-12 4-16 0Z"/><path d="M11 16h3M18 16h3"/><path d="M13 21c2 1 4 1 6 0"/><path d="M9 11c1-2 2-3 4-4M23 11c-1-2-2-3-4-4"/></svg></div>
+        <div class="process-step">工序 · 肆</div>
+        <div class="process-name">成韵</div>
+        <div class="process-desc">拆线见留白，展开见窗花，灯亮见人偶——最后一刻，手才松开。</div>
+        <div class="process-detail">
+          <span><b>要多久</b> · 拆线、展开、装裱，最后才见真章。</span>
+          <span><b>凭什么</b> · 留白处见功夫，灯光下见魂。</span>
+          <span><b>见功夫</b> · 手松开的时候，作品才算活了。</span>
+        </div>
+      </div>
+    </div>
+    <div class="process-note reveal"><b>一句老话</b>慢工出细活，手上的分寸，是岁月一点点给的。</div>
+  </section>
+
+  <!-- 要闻分类 -->
+  <div class="ink-divider reveal"></div>
+  <section class="section">
+    <h2 class="section-title reveal">手作要闻</h2>
+    <p class="section-subtitle reveal">点分类切换，点卡片展开细读</p>
+    <p class="archive-lead reveal">手艺新闻不只在展馆里。它藏在一条消息的细节里：一次展览的布置、一门技艺的改名、一位传承人的日常。下面九条短讯，按展讯、技艺、人物分开，点开卡片就能读完整故事。</p>
+    <div class="news-wrap">
+      <div class="news-tabs" id="newsTabs">
+        <button class="news-tab active" data-cat="all">全部</button>
+        <button class="news-tab" data-cat="exhibit">展讯</button>
+        <button class="news-tab" data-cat="craft">技艺</button>
+        <button class="news-tab" data-cat="story">手艺人的故事</button>
+      </div>
+      <div class="news-list" id="newsList">
+        <div class="news-item" data-cat="exhibit"><span class="news-cat">展讯 · 2026</span><h3 class="news-title">"会呼吸的蓝"扎染展</h3><p class="news-text">大理白族扎染作品亮相当代染织展。</p><p class="news-more">展览汇集了数十块手工扎染布，从传统蝴蝶纹、梅花纹，到今天更抽象的几何纹样。一块布要扎上百个结，不同扎法留下不同的白：针缝的细、板夹的齐、绳缠的晕。蓝白之间，是手艺人对留白的理解。策展人把染缸也搬进了展厅，观众能闻到靛蓝的味道，看见布从黄绿一点点转成深蓝。展期持续到本月底，周末还有扎染体验场。</p></div>
+        <div class="news-item" data-cat="craft"><span class="news-cat">技艺 · 记账</span><h3 class="news-title">一根丝的十六次分裂</h3><p class="news-text">苏绣"劈丝"到底有多细？</p><p class="news-more">一根蚕丝可劈成十六丝，细到几乎看不见。绣猫的眼睛要层层叠绣二十八层，每层换一种色，远看是通透的琥珀色，近看才是丝。所谓"针尖上的绘画"，说的正是这份耐心。绣娘坐在绷架前，一针下去常常就是半天；手要稳，呼吸也要稳，线头打结就得拆掉重来。苏绣讲究"平、齐、细、密、匀、顺、和、光"八个字，字字都是手上磨出来的规矩。</p></div>
+        <div class="news-item" data-cat="story"><span class="news-cat">故事 · 人物</span><h3 class="news-title">守缸三十年的人</h3><p class="news-text">"这缸蓝我守了三十年，它急不得。"</p><p class="news-more">在大理周城，一位白族老人每天清晨都要先看一眼染缸。蓝靛发酵的状态、缸面浮起的紫沫、缸水边缘的颜色，都瞒不过她的眼睛。温度低了要加温，发酵过了要兑灰，一缸蓝养得好不好，靠的是日复一日的照看。她说染布急不得：布下缸要浸够时间，提起来要氧化到位，反复几次才有沉静的蓝。手艺，就是这么一天天熬出来的。如今她把手艺教给孙女，缸还是那口缸。</p></div>
+        <div class="news-item" data-cat="craft"><span class="news-cat">技艺 · 揭秘</span><h3 class="news-title">糖画的手速</h3><p class="news-text">同样的糖，为什么有人画得细、有人画得粗？</p><p class="news-more">秘密在手速：手快糖细、手慢糖粗。一勺糖三秒成型，龙尾巴的长短、凤凰翅膀的弧度，全看艺人手腕转动的节奏。糖稀熬到什么程度也有讲究：太嫩粘不住石板，太老一画就脆。艺人以勺为笔、以糖为墨，石板上凉片刻，铲起来就是一幅能吃的画。孩子们围着摊子转转盘，转到龙就欢呼，转到小兔子也不亏——那点琥珀色，甜的是手艺人对火候和时间的分寸。</p></div>
+        <div class="news-item" data-cat="story"><span class="news-cat">故事 · 幕后</span><h3 class="news-title">幕布后的那双手</h3><p class="news-text">皮影艺人藏在幕后，一人操纵整台戏。</p><p class="news-more">一根竹杆连着人偶的关节，唱念打舞都在一双手上。影人要用牛皮雕出轮廓，再着色、熨平、装杆，关节处用线连着，才能转身、抬手、迈步。艺人在幕后看不见观众，却要听得出台下的安静：哪里该停顿，哪里该翻高腔，全凭多年的经验。观众看到的是光影，艺人握着的，是把木马、刀枪和悲欢都调动起来的分寸。一场戏下来，手酸得抬不起来，可灯一亮，他又把手伸进了幕布后面。</p></div>
+        <div class="news-item" data-cat="exhibit"><span class="news-cat">展讯 · 校园</span><h3 class="news-title">"百工拾色"非遗手作展</h3><p class="news-text">八门手艺，一次看个够。</p><p class="news-more">本站即为线上展馆：四个色区、八门手艺，从靛蓝的扎染到朱红的剪纸，从闺阁的苏绣、绒花、团扇到流动的糖画、皮影、京剧。你可以翻转作品看门道，读每一张照片背后的工序；也可以亲手在屏幕上扎染、剪纸、画糖、操纵皮影。展区还配了实时计时器，让你看见一门手艺已经传了多少年。看完，就动手试试——手艺不怕你不会，只怕你不碰。</p></div>
+        <div class="news-item" data-cat="exhibit"><span class="news-cat">展讯 · 闺阁</span><h3 class="news-title">绒花与团扇：把花戴在鬓边</h3><p class="news-text">一绒一扇，藏着旧时的审美。</p><p class="news-more">绒花用蚕丝线捻成绒条，再一瓣瓣弯出花的弧度；团扇选竹劈骨、烘弯合缝，绷上绢面再绣花鸟。两样手艺都讲究轻：绒花要轻得能别在发间，团扇要轻得握久了不累。这次展陈把二者并置，看丝线如何在指间开花，看竹骨如何撑起一轮明月。旁边的手作区可以试捻绒条，不少观众第一次发现，原来一朵小小的绒花，要捻上几十根绒条才够饱满。</p></div>
+        <div class="news-item" data-cat="craft"><span class="news-cat">技艺 · 刀纸</span><h3 class="news-title">一刀一纸的窗花宇宙</h3><p class="news-text">剪纸不画稿，纹样都在心里。</p><p class="news-more">剪纸看着简单，其实最考手感：纸折几折，剪几刀，转角处留一分连，展开才是一朵完整的团花。老艺人不用画稿，心里存着几百样纹样，花鸟、鱼虫、戏曲人物，随手就能剪出来。窗花贴在窗上，光透过来，红纸的影子落在屋里，年味就有了形状。剪刀要快，手要稳，力气重了纸会断，轻了又剪不透。一张红纸从折到剪不过几分钟，可这几分钟，是几十年练出来的。</p></div>
+        <div class="news-item" data-cat="story"><span class="news-cat">故事 · 火候</span><h3 class="news-title">把糖稀熬成琥珀的人</h3><p class="news-text">"火候到了，勺子自己就知道。"</p><p class="news-more">糖画摊前最热闹的永远是转盘，但真正决定一幅糖画好坏的，是锅里那勺糖稀。熬糖要看颜色、闻气味、试脆度：嫩了发粘，老了发苦，只有到了那个火候，糖稀才会在石板上凝成透亮的琥珀色。老艺人说火候到了，勺子自己就知道——手一抖，糖丝就细；手一沉，糖线就粗。他画了三十多年龙和凤凰，转盘转到什么就画什么，从不打草稿。孩子们举着糖画走远，石板上的糖痕，下一秒就被下一勺盖住。</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 手艺影像长廊：首页也有放照片的地方 -->
+  <div class="ink-divider reveal"></div>
+  <section class="section" id="craft">
+    <h2 class="section-title reveal">手艺影像</h2>
+    <p class="section-subtitle reveal">八门手艺，八张影像。点开照片，读一读它背后的门道</p>
+    <div class="craft-flip-grid reveal">
+      <div class="craft-flip-card" data-title="扎染" data-story="扎染是把布扎起来再放进靛蓝里染。针线缝、夹板夹、线圈缠，布上被扎紧的地方进不去颜色，解开就是一圈圈晕开的白。蓝白之间并不呆板：缸里的靛会随着氧化一点点转深，同一块布浸几次，纹样便有了层次。手艺人靠眼力看缸、靠手感控色，一块方巾从扎到晾，要经得起反复等待。">
+        <div class="craft-flip-inner">
+          <div class="craft-flip-face craft-flip-front">
+            <div class="craft-flip-photo" style="--photo:url('images/craft_photo_zhanran.jpg?v=20261220pip');"></div>
+            <div class="craft-flip-caption"><span class="craft-flip-dot"></span><span>扎染</span></div>
+          </div>
+          <div class="craft-flip-face craft-flip-back" style="--accent:var(--indigo);">
+            <h3 class="craft-back-title">扎染</h3>
+            <p class="craft-back-text">扎染是把布扎起来再放进靛蓝里染。针线缝、夹板夹、线圈缠，布上被扎紧的地方进不去颜色，解开就是一圈圈晕开的白。蓝白之间并不呆板：缸里的靛会随着氧化一点点转深，同一块布浸几次，纹样便有了层次。手艺人靠眼力看缸、靠手感控色，一块方巾从扎到晾，要经得起反复等待。</p>
+            <span class="craft-back-hint">点击翻回正面 ↺</span>
+          </div>
+        </div>
+      </div>
+      <div class="craft-flip-card" data-title="剪纸" data-story="一把剪刀、一张红纸，剪的是日子里的喜气。剪纸不靠画稿打样，老手艺人心里有纹样：先折、再剪，转角处留一分连，展开便成了团花。窗花、喜字、鞋样、灯花，都从这方红纸里出来。剪的时候要稳，力气太重纸会断，太轻又剪不透；红纸屑落下来，年味也就跟着落下来了。">
+        <div class="craft-flip-inner">
+          <div class="craft-flip-face craft-flip-front">
+            <div class="craft-flip-photo" style="--photo:url('images/craft_photo_jianzhi.jpg?v=20261220pip');"></div>
+            <div class="craft-flip-caption"><span class="craft-flip-dot"></span><span>剪纸</span></div>
+          </div>
+          <div class="craft-flip-face craft-flip-back" style="--accent:var(--vermilion);">
+            <h3 class="craft-back-title">剪纸</h3>
+            <p class="craft-back-text">一把剪刀、一张红纸，剪的是日子里的喜气。剪纸不靠画稿打样，老手艺人心里有纹样：先折、再剪，转角处留一分连，展开便成了团花。窗花、喜字、鞋样、灯花，都从这方红纸里出来。剪的时候要稳，力气太重纸会断，太轻又剪不透；红纸屑落下来，年味也就跟着落下来了。</p>
+            <span class="craft-back-hint">点击翻回正面 ↺</span>
+          </div>
+        </div>
+      </div>
+      <div class="craft-flip-card" data-title="团扇" data-story="团扇又叫宫扇，圆如明月，执在手里先见绢面，再看竹骨。制扇要选竹、劈骨、烘弯、合缝，再绷上绢或纸，边缘用绫绢滚边。扇面可绣花鸟、可题字，针脚细到看不出起伏。古人把情思写在扇上，一摇一扇，风是轻的，纹样却很郑重。如今它不再只是纳凉之物，更像一柄可以拿在手里慢慢看的小画。">
+        <div class="craft-flip-inner">
+          <div class="craft-flip-face craft-flip-front">
+            <div class="craft-flip-photo" style="--photo:url('images/craft_photo_tuanfan.jpg?v=20261220pip');"></div>
+            <div class="craft-flip-caption"><span class="craft-flip-dot"></span><span>团扇</span></div>
+          </div>
+          <div class="craft-flip-face craft-flip-back" style="--accent:var(--fan);">
+            <h3 class="craft-back-title">团扇</h3>
+            <p class="craft-back-text">团扇又叫宫扇，圆如明月，执在手里先见绢面，再看竹骨。制扇要选竹、劈骨、烘弯、合缝，再绷上绢或纸，边缘用绫绢滚边。扇面可绣花鸟、可题字，针脚细到看不出起伏。古人把情思写在扇上，一摇一扇，风是轻的，纹样却很郑重。如今它不再只是纳凉之物，更像一柄可以拿在手里慢慢看的小画。</p>
+            <span class="craft-back-hint">点击翻回正面 ↺</span>
+          </div>
+        </div>
+      </div>
+      <div class="craft-flip-card" data-title="皮影" data-story="皮影戏是把牛皮雕成戏中人，再用灯光把它们送到幕布上。选皮、刮薄、描样、镂刻、着色、发汗、熨平，每一步都影响影子的干净程度。影人关节用线连着，艺人藏在幕后，两手操纵竹杆，唱念打舞全在一双手上。幕布亮起来，台下的孩子看见的是会动的故事，台上的手艺人握着的，是一整套让影子活过来的分寸。">
+        <div class="craft-flip-inner">
+          <div class="craft-flip-face craft-flip-front">
+            <div class="craft-flip-photo" style="--photo:url('images/craft_photo_piying.jpg?v=20261220pip');"></div>
+            <div class="craft-flip-caption"><span class="craft-flip-dot"></span><span>皮影</span></div>
+          </div>
+          <div class="craft-flip-face craft-flip-back" style="--accent:var(--leather);">
+            <h3 class="craft-back-title">皮影</h3>
+            <p class="craft-back-text">皮影戏是把牛皮雕成戏中人，再用灯光把它们送到幕布上。选皮、刮薄、描样、镂刻、着色、发汗、熨平，每一步都影响影子的干净程度。影人关节用线连着，艺人藏在幕后，两手操纵竹杆，唱念打舞全在一双手上。幕布亮起来，台下的孩子看见的是会动的故事，台上的手艺人握着的，是一整套让影子活过来的分寸。</p>
+            <span class="craft-back-hint">点击翻回正面 ↺</span>
+          </div>
+        </div>
+      </div>
+      <div class="craft-flip-card" data-title="绒花" data-story="绒花是用蚕丝线一点点捻出来的花。选丝、劈线、勾条、打尖、传花、组装，花瓣的软和硬全靠手下那股劲。桑蚕丝染色后裹上细铜丝，再捻成绒条，弯出一瓣一瓣的弧度。它不像绢花那样平整，绒面有细密的毛，看着就带一点暖。旧时女子把绒花戴在鬓边，图的不是贵重，是那一抹鲜活的颜色。">
+        <div class="craft-flip-inner">
+          <div class="craft-flip-face craft-flip-front">
+            <div class="craft-flip-photo" style="--photo:url('images/craft_photo_ronghua.jpg?v=20261220pip');"></div>
+            <div class="craft-flip-caption"><span class="craft-flip-dot"></span><span>绒花</span></div>
+          </div>
+          <div class="craft-flip-face craft-flip-back" style="--accent:var(--pink);">
+            <h3 class="craft-back-title">绒花</h3>
+            <p class="craft-back-text">绒花是用蚕丝线一点点捻出来的花。选丝、劈线、勾条、打尖、传花、组装，花瓣的软和硬全靠手下那股劲。桑蚕丝染色后裹上细铜丝，再捻成绒条，弯出一瓣一瓣的弧度。它不像绢花那样平整，绒面有细密的毛，看着就带一点暖。旧时女子把绒花戴在鬓边，图的不是贵重，是那一抹鲜活的颜色。</p>
+            <span class="craft-back-hint">点击翻回正面 ↺</span>
+          </div>
+        </div>
+      </div>
+      <div class="craft-flip-card" data-title="苏绣" data-story="苏绣讲究的是「平、齐、细、密、匀、顺、和、光」。一根蚕丝劈成十六丝，绣猫的眼睛要层层叠绣二十八层，远看像画，近看才是丝。针脚藏得看不见起伏，颜色过渡却比画还润。绣娘坐在绷架前，一针下去就是半天；所谓针尖上的绘画，说的就是这份把时间绣进布里的耐心。">
+        <div class="craft-flip-inner">
+          <div class="craft-flip-face craft-flip-front">
+            <div class="craft-flip-photo" style="--photo:url('images/craft_photo_suxiu.jpg?v=20261220pip');"></div>
+            <div class="craft-flip-caption"><span class="craft-flip-dot"></span><span>苏绣</span></div>
+          </div>
+          <div class="craft-flip-face craft-flip-back" style="--accent:var(--embroidery);">
+            <h3 class="craft-back-title">苏绣</h3>
+            <p class="craft-back-text">苏绣讲究的是「平、齐、细、密、匀、顺、和、光」。一根蚕丝劈成十六丝，绣猫的眼睛要层层叠绣二十八层，远看像画，近看才是丝。针脚藏得看不见起伏，颜色过渡却比画还润。绣娘坐在绷架前，一针下去就是半天；所谓针尖上的绘画，说的就是这份把时间绣进布里的耐心。</p>
+            <span class="craft-back-hint">点击翻回正面 ↺</span>
+          </div>
+        </div>
+      </div>
+      <div class="craft-flip-card" data-title="糖画" data-story="糖画是画在石板上的甜。铜勺舀起熬好的糖稀，手快糖细、手慢糖粗，一勺糖三秒成型，龙尾巴的长短全看手腕转动的节奏。艺人以勺为笔、以糖为墨，石板上凉片刻，铲起来就是一幅能吃的画。孩子们围着摊子等转盘，转到龙就欢呼，转到小兔子也不亏——那点琥珀色，甜的是手艺人的分寸。">
+        <div class="craft-flip-inner">
+          <div class="craft-flip-face craft-flip-front">
+            <div class="craft-flip-photo" style="--photo:url('images/craft_photo_tanghua.jpg?v=20261220pip');"></div>
+            <div class="craft-flip-caption"><span class="craft-flip-dot"></span><span>糖画</span></div>
+          </div>
+          <div class="craft-flip-face craft-flip-back" style="--accent:var(--amber);">
+            <h3 class="craft-back-title">糖画</h3>
+            <p class="craft-back-text">糖画是画在石板上的甜。铜勺舀起熬好的糖稀，手快糖细、手慢糖粗，一勺糖三秒成型，龙尾巴的长短全看手腕转动的节奏。艺人以勺为笔、以糖为墨，石板上凉片刻，铲起来就是一幅能吃的画。孩子们围着摊子等转盘，转到龙就欢呼，转到小兔子也不亏——那点琥珀色，甜的是手艺人的分寸。</p>
+            <span class="craft-back-hint">点击翻回正面 ↺</span>
+          </div>
+        </div>
+      </div>
+      <div class="craft-flip-card" data-title="京剧" data-story="京剧的脸谱不是随便画的：红忠、黑直、白奸，颜色和纹样一落笔，人物的性情就先说了三分。唱念做打各有规矩，一个眼神、一次甩袖，都要踩在锣鼓点上。台上看着热闹，背后是几十年反复练出来的身段。那抹胭脂梅红不只是颜色，是一整套讲究，是中国人把善恶悲欢画在脸上的方式。">
+        <div class="craft-flip-inner">
+          <div class="craft-flip-face craft-flip-front">
+            <div class="craft-flip-photo" style="--photo:url('images/craft_photo_jingju.jpg?v=20261220pip');"></div>
+            <div class="craft-flip-caption"><span class="craft-flip-dot"></span><span>京剧</span></div>
+          </div>
+          <div class="craft-flip-face craft-flip-back" style="--accent:var(--rouge);">
+            <h3 class="craft-back-title">京剧</h3>
+            <p class="craft-back-text">京剧的脸谱不是随便画的：红忠、黑直、白奸，颜色和纹样一落笔，人物的性情就先说了三分。唱念做打各有规矩，一个眼神、一次甩袖，都要踩在锣鼓点上。台上看着热闹，背后是几十年反复练出来的身段。那抹胭脂梅红不只是颜色，是一整套讲究，是中国人把善恶悲欢画在脸上的方式。</p>
+            <span class="craft-back-hint">点击翻回正面 ↺</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="ink-divider reveal"></div>
+  <!-- 非遗档案数据库 -->
+  <section class="section" id="archive">
+    <h2 class="section-title reveal">非遗档案数据库</h2>
+    <p class="section-subtitle reveal">把散落的手艺，收进一座查得到、存得下、传得开的数字档案馆</p>
+    <p class="archive-lead reveal">一门手艺靠口传心授，往往随传承人老去而流失。建库之后，项目、人物、影像与文献被逐一登记、标引、归档，让看不见摸不着的手艺，变成可检索、可研究、可复用的公共文化资源。它存的不是几张照片，而是一门手艺从哪来、怎么传、又怎样活在今天。</p>
+    <div class="archive-grid reveal">
+      <a class="archive-card" href="https://www.baidu.com/s?wd=非遗项目档案" target="_blank" rel="noopener noreferrer" style="--accent:var(--indigo); --arc-img:url('images/archive_project.jpg?v=20261220arc');">
+        <div class="archive-photo"><span class="archive-no">档案 01</span></div>
+        <div class="archive-body">
+          <span class="archive-icon"><svg viewBox="0 0 24 24"><path d="M4 5h6l2 2h8v12H4z"/><path d="M4 9h16"/></svg></span>
+          <h3 class="archive-name">非遗项目档案</h3>
+          <p class="archive-desc">收录八门手艺的来龙去脉：名称、类别、名录级别、分布地域与历史渊源。从扎染的秦汉记载，到京剧的徽班进京，每一项都有据可查、有源可溯，像给每门手艺立了一张身份证。</p>
+          <div class="archive-fields"><b>字段</b> · 名录 · 类别 · 地域 · 渊源 · 工艺流程</div>
+          <div class="archive-search">点击在浏览器搜索</div>
+        </div>
+      </a>
+      <a class="archive-card" href="https://www.baidu.com/s?wd=非遗传承人名单" target="_blank" rel="noopener noreferrer" style="--accent:var(--vermilion); --arc-img:url('images/archive_inheritor.jpg?v=20261220arc');">
+        <div class="archive-photo"><span class="archive-no">档案 02</span></div>
+        <div class="archive-body">
+          <span class="archive-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg></span>
+          <h3 class="archive-name">非遗传承人档案</h3>
+          <p class="archive-desc">记下守艺人的生平履历、代表作品、师承谱系与授徒情况。一门手艺能传下来，靠的是一代代具体的人；把他们的名字与故事留下，就是把手艺的「活态」一起留下。</p>
+          <div class="archive-fields"><b>字段</b> · 姓名 · 生卒 · 师承 · 代表作 · 授徒</div>
+          <div class="archive-search">点击在浏览器搜索</div>
+        </div>
+      </a>
+      <a class="archive-card" href="https://www.baidu.com/s?wd=非遗声音影像档案" target="_blank" rel="noopener noreferrer" style="--accent:var(--rouge); --arc-img:url('images/archive_av.jpg?v=20261220arc');">
+        <div class="archive-photo"><span class="archive-no">档案 03</span></div>
+        <div class="archive-body">
+          <span class="archive-icon"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/></svg></span>
+          <h3 class="archive-name">非遗声音影像档案</h3>
+          <p class="archive-desc">保存现场照片、工艺视频、唱腔录音与口述访谈。扎结的手势、下刀的瞬间、幕后的唱念，这些动态过程文字记不全，唯有影像与声音，能让后来人看见、听见手艺真正的样子。</p>
+          <div class="archive-fields"><b>字段</b> · 照片 · 视频 · 录音 · 口述史 · 时间地点</div>
+          <div class="archive-search">点击在浏览器搜索</div>
+        </div>
+      </a>
+      <a class="archive-card" href="https://www.baidu.com/s?wd=非遗文献典籍档案" target="_blank" rel="noopener noreferrer" style="--accent:var(--leather); --arc-img:url('images/archive_literature.jpg?v=20261220arc');">
+        <div class="archive-photo"><span class="archive-no">档案 04</span></div>
+        <div class="archive-body">
+          <span class="archive-icon"><svg viewBox="0 0 24 24"><path d="M4 5h7v14H4zM13 5h7v14h-7z"/><path d="M7 8h2M16 8h2"/></svg></span>
+          <h3 class="archive-name">非遗文献典籍档案</h3>
+          <p class="archive-desc">汇集古籍记载、学术论文、申报文本与政策文件。从《天工开物》里的片段，到今天的保护名录，一层层文献叠出技艺的演变脉络，让每一句介绍都有出处、每一段历史都可考据。</p>
+          <div class="archive-fields"><b>字段</b> · 古籍 · 论文 · 申报书 · 政策 · 年表</div>
+          <div class="archive-search">点击在浏览器搜索</div>
+        </div>
+      </a>
+    </div>
+    <div class="archive-flow reveal">
+      <span>田野采集</span><i>→</i><span>数字建档</span><i>→</i><span>分类标引</span><i>→</i><span>建库存储</span><i>→</i><span>检索共享</span><i>→</i><span>展示传播</span>
+    </div>
+  </section>
+
+  <!-- 答题横幅（底部照灯） -->
+  <section class="quiz-banner">
+    <h2 class="reveal">拾色小考 · 你记住了几门手艺？</h2>
+    <p class="reveal">答对一题，收下一朵手艺的花：蓝靛开成花，红纸剪成窗花，粉墨勾成脸谱。<br>集齐五色，看看你拾到了多少颜色。</p>
+    <a href="quiz.html?v=20261220pip" class="btn btn-filled reveal">去应考</a>
+  </section>
+
+  <!-- 留言邀请 -->
+  <section class="letter-invite">
+    <h2 class="reveal">给手艺人的一封信</h2>
+    <p class="reveal">看完这些颜色，想对守着它们的人说点什么？</p>
+    <a href="quiz.html?v=20261220pip#letter" class="btn btn-filled reveal">写下留言</a>
+  </section>
+
+  <!-- 页脚 -->
+  <footer class="footer">
+    <div class="brand">
+      <span class="seal">拾</span>
+      <span class="brand-name">百工拾色</span>
+    </div>
+    <p class="footer-quote">颜色是从手上长出来的</p>
+    <div class="footer-links">
+      <a href="index.html?v=20261220pip">首页</a>
+      <a href="quiz.html?v=20261220pip">拾色小考及留言</a>
+      
+    </div>
+    <p class="footer-copy">非遗主题静态网站设计 · 百工拾色</p>
+  </footer>
+
+  <div class="back-top">↑</div>
+
+  <script src="js/common.js?v=20261219final"></script>
+  <script src="js/home.js?v=20261220hero"></script>
+  <script src="js/craftflip.js?v=20261220flip"></script>
+</body>
+</html>
